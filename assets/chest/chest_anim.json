@@ -1,0 +1,24 @@
+{
+    "anims": [
+        {
+            "key": "chest_open",
+            "type": "frames",
+            "repeat": 0,
+            "frameRate": 12,
+            "frames": [
+                {
+                    "key": "chest",
+                    "frame": "chest_0"
+                },
+                {
+                    "key": "chest",
+                    "frame": "chest_1"
+                },
+                {
+                    "key": "chest",
+                    "frame": "chest_2"
+                }
+            ]
+        }
+    ]
+}

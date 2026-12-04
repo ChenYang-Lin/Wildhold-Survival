@@ -23,20 +23,21 @@ export default class InventorySystem {
   }
 
   addItem(id, type, amount) {
-    if (type === "resource") {
-      this.scene.questSystem.addResource(id, amount);
-    }
-
-    // stack existing
+    // Stack existing item.
     for (let slot of this.inventory) {
       if (slot && slot.id === id) {
         slot.amount += amount;
+
+        if (type === "resource") {
+          this.scene.questSystem.addResource(id, amount);
+        }
+
         this.updateInventoryUI();
         return true;
       }
     }
 
-    // find empty slot
+    // Find empty slot.
     for (let i = 0; i < this.inventory.length; i++) {
       if (this.inventory[i] === null) {
         this.inventory[i] = {
@@ -44,10 +45,17 @@ export default class InventorySystem {
           type,
           amount,
         };
+
+        if (type === "resource") {
+          this.scene.questSystem.addResource(id, amount);
+        }
+
         this.updateInventoryUI();
         return true;
       }
     }
+
+    return false;
   }
 
   removeItem(type, amount = 1) {

@@ -1,7 +1,7 @@
 {
     "frames": [
         {
-            "filename": "equipment_sword_wooden",
+            "filename": "equipment_armor_worn",
             "frame": {
                 "w": 32,
                 "h": 32,
@@ -14,7 +14,7 @@
             }
         },
         {
-            "filename": "equipment_sword_gold",
+            "filename": "equipment_armor_chainmail",
             "frame": {
                 "w": 32,
                 "h": 32,
@@ -27,7 +27,7 @@
             }
         },
         {
-            "filename": "equipment_sword_bronze",
+            "filename": "equipment_armor_gold",
             "frame": {
                 "w": 32,
                 "h": 32,
@@ -40,7 +40,7 @@
             }
         },
         {
-            "filename": "equipment_sword_rusted",
+            "filename": "equipment_armor_leather",
             "frame": {
                 "w": 32,
                 "h": 32,
@@ -53,7 +53,7 @@
             }
         },
         {
-            "filename": "equipment_sword_iron",
+            "filename": "equipment_armor_steel",
             "frame": {
                 "w": 32,
                 "h": 32,
@@ -66,76 +66,11 @@
             }
         },
         {
-            "filename": "equipment_sword_silver",
+            "filename": "equipment_boot_chainmail",
             "frame": {
                 "w": 32,
                 "h": 32,
                 "x": 64,
-                "y": 32
-            },
-            "anchor": {
-                "x": 0.5,
-                "y": 0.5
-            }
-        },
-        {
-            "filename": "equipment_sword_steel",
-            "frame": {
-                "w": 32,
-                "h": 32,
-                "x": 0,
-                "y": 64
-            },
-            "anchor": {
-                "x": 0.5,
-                "y": 0.5
-            }
-        },
-        {
-            "filename": "equipment_bow_short",
-            "frame": {
-                "w": 32,
-                "h": 32,
-                "x": 32,
-                "y": 64
-            },
-            "anchor": {
-                "x": 0.5,
-                "y": 0.5
-            }
-        },
-        {
-            "filename": "equipment_bow_great",
-            "frame": {
-                "w": 32,
-                "h": 32,
-                "x": 64,
-                "y": 64
-            },
-            "anchor": {
-                "x": 0.5,
-                "y": 0.5
-            }
-        },
-        {
-            "filename": "equipment_bow_long",
-            "frame": {
-                "w": 32,
-                "h": 32,
-                "x": 96,
-                "y": 0
-            },
-            "anchor": {
-                "x": 0.5,
-                "y": 0.5
-            }
-        },
-        {
-            "filename": "equipment_bow_recurve",
-            "frame": {
-                "w": 32,
-                "h": 32,
-                "x": 96,
                 "y": 32
             },
             "anchor": {
@@ -148,21 +83,8 @@
             "frame": {
                 "w": 32,
                 "h": 32,
-                "x": 96,
-                "y": 64
-            },
-            "anchor": {
-                "x": 0.5,
-                "y": 0.5
-            }
-        },
-        {
-            "filename": "equipment_boot_chainmail",
-            "frame": {
-                "w": 32,
-                "h": 32,
                 "x": 0,
-                "y": 96
+                "y": 64
             },
             "anchor": {
                 "x": 0.5,
@@ -175,7 +97,7 @@
                 "w": 32,
                 "h": 32,
                 "x": 32,
-                "y": 96
+                "y": 64
             },
             "anchor": {
                 "x": 0.5,
@@ -188,7 +110,7 @@
                 "w": 32,
                 "h": 32,
                 "x": 64,
-                "y": 96
+                "y": 64
             },
             "anchor": {
                 "x": 0.5,
@@ -201,6 +123,45 @@
                 "w": 32,
                 "h": 32,
                 "x": 96,
+                "y": 0
+            },
+            "anchor": {
+                "x": 0.5,
+                "y": 0.5
+            }
+        },
+        {
+            "filename": "equipment_bow_short",
+            "frame": {
+                "w": 32,
+                "h": 32,
+                "x": 96,
+                "y": 32
+            },
+            "anchor": {
+                "x": 0.5,
+                "y": 0.5
+            }
+        },
+        {
+            "filename": "equipment_bow_great",
+            "frame": {
+                "w": 32,
+                "h": 32,
+                "x": 96,
+                "y": 64
+            },
+            "anchor": {
+                "x": 0.5,
+                "y": 0.5
+            }
+        },
+        {
+            "filename": "equipment_bow_long",
+            "frame": {
+                "w": 32,
+                "h": 32,
+                "x": 0,
                 "y": 96
             },
             "anchor": {
@@ -209,7 +170,46 @@
             }
         },
         {
-            "filename": "equipment_helmet_steel",
+            "filename": "equipment_bow_recurve",
+            "frame": {
+                "w": 32,
+                "h": 32,
+                "x": 32,
+                "y": 96
+            },
+            "anchor": {
+                "x": 0.5,
+                "y": 0.5
+            }
+        },
+        {
+            "filename": "equipment_helmet_worn",
+            "frame": {
+                "w": 32,
+                "h": 32,
+                "x": 64,
+                "y": 96
+            },
+            "anchor": {
+                "x": 0.5,
+                "y": 0.5
+            }
+        },
+        {
+            "filename": "equipment_helmet_chainmail",
+            "frame": {
+                "w": 32,
+                "h": 32,
+                "x": 96,
+                "y": 96
+            },
+            "anchor": {
+                "x": 0.5,
+                "y": 0.5
+            }
+        },
+        {
+            "filename": "equipment_helmet_gold",
             "frame": {
                 "w": 32,
                 "h": 32,
@@ -222,12 +222,116 @@
             }
         },
         {
-            "filename": "equipment_armor_steel",
+            "filename": "equipment_helmet_leather",
             "frame": {
                 "w": 32,
                 "h": 32,
                 "x": 128,
                 "y": 32
+            },
+            "anchor": {
+                "x": 0.5,
+                "y": 0.5
+            }
+        },
+        {
+            "filename": "equipment_helmet_steel",
+            "frame": {
+                "w": 32,
+                "h": 32,
+                "x": 128,
+                "y": 64
+            },
+            "anchor": {
+                "x": 0.5,
+                "y": 0.5
+            }
+        },
+        {
+            "filename": "equipment_sword_bronze",
+            "frame": {
+                "w": 32,
+                "h": 32,
+                "x": 128,
+                "y": 96
+            },
+            "anchor": {
+                "x": 0.5,
+                "y": 0.5
+            }
+        },
+        {
+            "filename": "equipment_sword_wooden",
+            "frame": {
+                "w": 32,
+                "h": 32,
+                "x": 0,
+                "y": 128
+            },
+            "anchor": {
+                "x": 0.5,
+                "y": 0.5
+            }
+        },
+        {
+            "filename": "equipment_sword_gold",
+            "frame": {
+                "w": 32,
+                "h": 32,
+                "x": 32,
+                "y": 128
+            },
+            "anchor": {
+                "x": 0.5,
+                "y": 0.5
+            }
+        },
+        {
+            "filename": "equipment_sword_iron",
+            "frame": {
+                "w": 32,
+                "h": 32,
+                "x": 64,
+                "y": 128
+            },
+            "anchor": {
+                "x": 0.5,
+                "y": 0.5
+            }
+        },
+        {
+            "filename": "equipment_sword_rusted",
+            "frame": {
+                "w": 32,
+                "h": 32,
+                "x": 96,
+                "y": 128
+            },
+            "anchor": {
+                "x": 0.5,
+                "y": 0.5
+            }
+        },
+        {
+            "filename": "equipment_sword_silver",
+            "frame": {
+                "w": 32,
+                "h": 32,
+                "x": 128,
+                "y": 128
+            },
+            "anchor": {
+                "x": 0.5,
+                "y": 0.5
+            }
+        },
+        {
+            "filename": "equipment_sword_steel",
+            "frame": {
+                "w": 32,
+                "h": 32,
+                "x": 160,
+                "y": 0
             },
             "anchor": {
                 "x": 0.5,

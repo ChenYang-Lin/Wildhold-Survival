@@ -894,6 +894,44 @@
         }, 
         {
          "draworder":"topdown",
+         "id":10,
+         "name":"ChestZones",
+         "objects":[
+                {
+                 "height":224,
+                 "id":85,
+                 "name":"",
+                 "properties":[
+                        {
+                         "name":"maxChests",
+                         "type":"int",
+                         "value":4
+                        }, 
+                        {
+                         "name":"spawnRate",
+                         "type":"float",
+                         "value":0.6
+                        }, 
+                        {
+                         "name":"zoneId",
+                         "type":"string",
+                         "value":"forest_chests"
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":416,
+                 "x":1664,
+                 "y":352
+                }],
+         "opacity":1,
+         "type":"objectgroup",
+         "visible":true,
+         "x":0,
+         "y":0
+        }, 
+        {
+         "draworder":"topdown",
          "id":7,
          "name":"SpecialObjects",
          "objects":[],
@@ -903,8 +941,8 @@
          "x":0,
          "y":0
         }],
- "nextlayerid":10,
- "nextobjectid":83,
+ "nextlayerid":11,
+ "nextobjectid":87,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.10.1",

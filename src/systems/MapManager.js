@@ -9,6 +9,7 @@ export default class MapManager {
     this.camps = [];
 
     this.resourceZones = [];
+    this.chestZones = [];
 
     this.occupiedGrid = new Set();
   }
@@ -31,6 +32,7 @@ export default class MapManager {
 
     this.loadCamps();
     this.loadResourceZones();
+    this.loadChestZones();
   }
 
   loadCamps() {
@@ -73,6 +75,40 @@ export default class MapManager {
     });
   }
 
+  loadChestZones() {
+    const layer = this.map.getObjectLayer("ChestZones");
+
+    if (!layer) {
+      console.warn("ChestZones object layer not found.");
+      return;
+    }
+
+    layer.objects.forEach((zone) => {
+      const getProperty = (name) => zone.properties?.find((p) => p.name === name)?.value;
+
+      const id = getProperty("zoneId") ?? zone.name;
+      const maxChests = getProperty("maxChests");
+      const spawnRate = getProperty("spawnRate");
+
+      if (!id || !Number.isInteger(maxChests) || maxChests <= 0 || !Number.isFinite(spawnRate) || spawnRate < 0 || spawnRate > 1) {
+        console.warn(`Invalid configuration for chest zone: ${id}`);
+        return;
+      }
+
+      this.chestZones.push({
+        id,
+        maxChests,
+        spawnRate,
+
+        gridX: Math.floor(zone.x / this.map.tileWidth),
+        gridY: Math.floor(zone.y / this.map.tileHeight),
+
+        gridWidth: Math.floor(zone.width / this.map.tileWidth),
+        gridHeight: Math.floor(zone.height / this.map.tileHeight),
+      });
+    });
+  }
+
   getWorldBounds() {
     return {
       width: this.map.widthInPixels,
@@ -86,6 +122,10 @@ export default class MapManager {
 
   getResourceZones(type) {
     return this.resourceZones.filter((zone) => zone.type === type);
+  }
+
+  getChestZones() {
+    return this.chestZones;
   }
 
   getRandomTileInZone(zone) {

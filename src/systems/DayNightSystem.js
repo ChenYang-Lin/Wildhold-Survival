@@ -76,6 +76,8 @@ export default class DayNightSystem {
 
     this.retreatEnemies();
 
+    this.scene.chestSystem.advanceDay();
+
     this.scene.questSystem.onSurviveNight();
 
     console.log("Day started");

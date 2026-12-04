@@ -13,6 +13,9 @@ export default class InputState {
     this.attackHeld = false;
     this.attackReleased = false;
 
+    // interaction
+    this.interactionPressed = false;
+
     // platform
     this.isMobile = false;
 

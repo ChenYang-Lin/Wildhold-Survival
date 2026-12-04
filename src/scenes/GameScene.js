@@ -5,6 +5,7 @@ import Goblin from "../entities/Goblin.js";
 import GoblinTank from "../entities/GoblinTank.js";
 import GoblinShaman from "../entities/GoblinShaman.js";
 import Player from "../player/Player.js";
+import Base from "../entities/Base.js";
 
 // Systems
 import WaveManager from "../systems/WaveManager.js";
@@ -23,30 +24,30 @@ import LightingSystem from "../systems/LightingSystem.js";
 import QuestSystem from "../systems/QuestSystem.js";
 import ResourceManager from "../systems/ResourceManger.js";
 import ResourceSystem from "../systems/ResourceSystem.js";
+import ChestSystem from "../systems/ChestSystem.js";
 import GameStateManager from "../systems/GameStateManager.js";
 import MapManager from "../systems/MapManager.js";
 import NavigationManager from "../systems/NavigationManager.js";
 import PathfindingManager from "../systems/PathfindingManager.js";
+import PlacementSystem from "../systems/PlacementSystem.js";
+import InteractionSystem from "../systems/InteractionSystem.js";
+import TutorialSystem from "../systems/TutorialSystem.js";
 
 // UI
 import HealthUI from "../ui/HealthUI.js";
 import HotbarUI from "../ui/HotbarUI.js";
 import GameOverUI from "../ui/GameOverUI.js";
 import OverlayMessageUI from "../ui/OverlayMessageUI.js";
+import StaminaUI from "../ui/StaminaUI.js";
+import MiniMapUI from "../ui/MiniMapUI.js";
+import ObjectiveUI from "../ui/ObjectiveUI.js";
+import EquipmentWindow from "../ui/windows/EquipmentWindow.js";
+import InventoryWindow from "../ui/windows/InventoryWindow.js";
+import WindowButtonsUI from "../ui/hud/WindowButtonsUI.js";
 
 // Factories
 import BuffFactory from "../factories/BuffFactory.js";
 import AuraFactory from "../factories/AuraFactory.js";
-
-import StaminaUI from "../ui/StaminaUI.js";
-import PlacementSystem from "../systems/PlacementSystem.js";
-import MiniMapUI from "../ui/MiniMapUI.js";
-import ObjectiveUI from "../ui/ObjectiveUI.js";
-import TutorialSystem from "../systems/TutorialSystem.js";
-import Base from "../entities/Base.js";
-import EquipmentWindow from "../ui/windows/EquipmentWindow.js";
-import InventoryWindow from "../ui/windows/InventoryWindow.js";
-import WindowButtonsUI from "../ui/hud/WindowButtonsUI.js";
 
 export default class GameScene extends Phaser.Scene {
   constructor() {
@@ -78,6 +79,9 @@ export default class GameScene extends Phaser.Scene {
     this.load.image("stone", "assets/stone.png");
     this.load.image("health_potion", "assets/potion_2.png");
     this.load.image("stamina_potion", "assets/potion_3.png");
+
+    this.load.atlas("chest", "assets/chest/chest.png", "assets/chest/chest_atlas.json");
+    this.load.animation("chest_anim", "assets/chest/chest_anim.json");
 
     this.load.atlas("equipment", "assets/equipment/equipment.png", "assets/equipment/equipment_atlas.json");
 
@@ -154,6 +158,8 @@ export default class GameScene extends Phaser.Scene {
     this.game.events.on(Phaser.Core.Events.RESUME, () => {
       console.log("[Game] RESUMED", performance.now());
     });
+
+    console.log(this.mapManager.getChestZones());
   }
 
   createEntities() {
@@ -179,6 +185,8 @@ export default class GameScene extends Phaser.Scene {
     this.hotbarSystem = new HotbarSystem(this);
     this.dayNightSystem = new DayNightSystem(this);
     this.resourceSystem = new ResourceSystem(this);
+    this.chestSystem = new ChestSystem(this);
+    this.interactionSystem = new InteractionSystem(this);
     this.questSystem = new QuestSystem(this);
     this.tutorialSystem = new TutorialSystem(this);
     this.resourceManager = new ResourceManager(this);
@@ -219,6 +227,11 @@ export default class GameScene extends Phaser.Scene {
     this.physics.add.collider(this.player, this.rocks);
     this.physics.add.collider(this.combatSystem.enemies, this.base);
 
+    this.physics.add.collider(this.player, this.chests);
+    this.physics.add.collider(this.combatSystem.getEnemies(), this.chests);
+    // Detect when the player enters a chest interaction zone.
+    this.physics.add.overlap(this.player, this.chestInteractionZones, this.interactionSystem.handleOverlap, null, this.interactionSystem);
+
     this.physics.add.collider(this.combatSystem.enemies, this.buildingManager.buildings, null, (enemy, building) => building.texture.key !== "spike");
     this.physics.add.overlap(this.combatSystem.enemies, this.buildingManager.buildings, (enemy, building) => {
       if (building.texture.key === "spike") {
@@ -245,7 +258,11 @@ export default class GameScene extends Phaser.Scene {
 
     this.trees = this.physics.add.staticGroup();
     this.rocks = this.physics.add.staticGroup();
+    this.chests = this.physics.add.staticGroup();
+
     this.resourceManager.spawnInitialResources();
+
+    this.chestSystem.spawnInitialChests();
   }
 
   resetUIPositions() {
@@ -364,6 +381,8 @@ export default class GameScene extends Phaser.Scene {
     this.handlePlayerCamera();
 
     this.player.update(delta);
+
+    this.interactionSystem.update();
 
     this.questSystem.update();
 

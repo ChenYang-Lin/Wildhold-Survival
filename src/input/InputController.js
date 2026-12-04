@@ -1,6 +1,7 @@
 import InputState from "./InputState.js";
 import AttackButtonUI from "./../ui/AttackButtonUI.js";
 import MovementButtonUI from "../ui/MovementButtonUI.js";
+import InteractionButtonUI from "../ui/InteractionButtonUI.js";
 
 export default class InputController {
   constructor(scene) {
@@ -86,6 +87,17 @@ export default class InputController {
     this.movementButtonUI.button.on("pointerdown", this.onMovementButtonDown);
 
     this.movementButtonUI.button.on("pointerup", this.onMovementButtonUp);
+
+    // Interaction button
+    this.interactionButtonUI = new InteractionButtonUI(this.scene);
+
+    this.onInteractionButtonDown = () => {
+      if (!this.isActionAllowed("world.interact")) return;
+
+      this.state.interactionPressed = true;
+    };
+
+    this.interactionButtonUI.button.on("pointerdown", this.onInteractionButtonDown);
 
     // Screen pointer down
     this.onPointerDown = (pointer) => {
@@ -194,6 +206,8 @@ export default class InputController {
       left: "A",
       right: "D",
     });
+
+    this.interactKey = this.scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.E);
 
     this.restartKey = this.scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.R);
 
@@ -309,12 +323,15 @@ export default class InputController {
 
       this.movementButtonUI.text.setPosition(w - 75, h - 45);
     }
+
+    this.interactionButtonUI?.resetPosition();
   }
 
   endFrame() {
     this.state.dashPressed = false;
     this.state.attackPressed = false;
     this.state.attackReleased = false;
+    this.state.interactionPressed = false;
   }
 
   update() {
@@ -358,6 +375,11 @@ export default class InputController {
       }
     }
 
+    // E -> interaction key
+    if (this.interactKey && Phaser.Input.Keyboard.JustDown(this.interactKey) && this.isActionAllowed("world.interact")) {
+      this.state.interactionPressed = true;
+    }
+
     // Restart
     if (this.restartKey && Phaser.Input.Keyboard.JustDown(this.restartKey)) {
       this.scene.scene.restart();
@@ -385,6 +407,12 @@ export default class InputController {
       this.movementButtonUI.button.off("pointerdown", this.onMovementButtonDown);
 
       this.movementButtonUI.button.off("pointerup", this.onMovementButtonUp);
+    }
+
+    if (this.interactionButtonUI?.button) {
+      this.interactionButtonUI.button.off("pointerdown", this.onInteractionButtonDown);
+
+      this.interactionButtonUI.destroy();
     }
 
     // Destroy joystick objects
