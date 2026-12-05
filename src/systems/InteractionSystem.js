@@ -4,13 +4,15 @@ export default class InteractionSystem {
     this.currentTarget = null;
   }
 
-  // Called by Phaser when the player overlaps a chest sensor.
   handleOverlap(player, sensor) {
     const chest = sensor.chest;
 
     if (!chest || !chest.active || chest.opened) return;
 
-    // If multiple chests overlap the player, prefer the closest one.
+    // Avoid refreshing the UI if the target hasn't changed.
+    if (this.currentTarget === chest) return;
+
+    // If another target is already selected, prefer the closest one.
     if (this.currentTarget) {
       const currentDistance = Phaser.Math.Distance.Between(player.x, player.y, this.currentTarget.x, this.currentTarget.y);
 
@@ -20,13 +22,14 @@ export default class InteractionSystem {
     }
 
     this.currentTarget = chest;
-    this.scene.inputController.interactionButtonUI?.setVisible(true);
+
+    this.scene.inputController.interactionButtonUI?.setTarget(chest);
   }
 
   update() {
     const input = this.scene.inputController.state;
 
-    // Clear the target if the player has left its sensor.
+    // Check whether the player has left the current interaction zone.
     if (this.currentTarget) {
       const chest = this.currentTarget;
       const sensor = chest.interactionZone;
@@ -50,6 +53,7 @@ export default class InteractionSystem {
 
   clearTarget() {
     this.currentTarget = null;
-    this.scene.inputController.interactionButtonUI?.setVisible(false);
+
+    this.scene.inputController.interactionButtonUI?.clearTarget();
   }
 }

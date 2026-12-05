@@ -9,6 +9,14 @@ export default class Chest extends Phaser.Physics.Arcade.Sprite {
 
     this.opened = false;
 
+    this.interactionLabel = "OPEN";
+
+    this.interactionLabel = "OPEN CHEST";
+    this.interactionIcon = {
+      texture: "chest",
+      frame: "chest_0",
+    };
+
     scene.add.existing(this);
     scene.physics.add.existing(this, true);
 
@@ -17,10 +25,10 @@ export default class Chest extends Phaser.Physics.Arcade.Sprite {
     this.body.setOffset(0, 32);
 
     // Interaction sensor: a separate circular detection area.
-    this.interactionZone = scene.add.zone(x, y, 128, 128);
+    this.interactionZone = scene.add.zone(x, y, 96, 64);
     scene.physics.add.existing(this.interactionZone, true);
 
-    this.interactionZone.body.setCircle(64);
+    this.interactionZone.body.setCircle(48);
     this.interactionZone.chest = this;
 
     // Register this sensor so GameScene can detect overlaps.

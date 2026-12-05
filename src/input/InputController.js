@@ -89,7 +89,7 @@ export default class InputController {
     this.movementButtonUI.button.on("pointerup", this.onMovementButtonUp);
 
     // Interaction button
-    this.interactionButtonUI = new InteractionButtonUI(this.scene);
+    this.interactionButtonUI = new InteractionButtonUI(this.scene, "mobile");
 
     this.onInteractionButtonDown = () => {
       if (!this.isActionAllowed("world.interact")) return;
@@ -208,6 +208,8 @@ export default class InputController {
     });
 
     this.interactKey = this.scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.E);
+
+    this.interactionButtonUI = new InteractionButtonUI(this.scene, "pc");
 
     this.restartKey = this.scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.R);
 
@@ -409,8 +411,8 @@ export default class InputController {
       this.movementButtonUI.button.off("pointerup", this.onMovementButtonUp);
     }
 
-    if (this.interactionButtonUI?.button) {
-      this.interactionButtonUI.button.off("pointerdown", this.onInteractionButtonDown);
+    if (this.interactionButtonUI) {
+      this.interactionButtonUI.button?.off("pointerdown", this.onInteractionButtonDown);
 
       this.interactionButtonUI.destroy();
     }
