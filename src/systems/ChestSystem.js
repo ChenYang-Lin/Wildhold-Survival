@@ -16,7 +16,7 @@ export default class ChestSystem {
     const rewards = this.generateLoot(chest.zoneId);
     const result = this.giveRewards(rewards);
 
-    console.log("Chest rewards:", result);
+    this.scene.lootNotificationUI?.show(result.addedRewards);
 
     return true;
   }

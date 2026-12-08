@@ -44,6 +44,7 @@ import ObjectiveUI from "../ui/ObjectiveUI.js";
 import EquipmentWindow from "../ui/windows/EquipmentWindow.js";
 import InventoryWindow from "../ui/windows/InventoryWindow.js";
 import WindowButtonsUI from "../ui/hud/WindowButtonsUI.js";
+import LootNotificationUI from "../ui/LootNotificationUI.js";
 
 // Factories
 import BuffFactory from "../factories/BuffFactory.js";
@@ -205,6 +206,7 @@ export default class GameScene extends Phaser.Scene {
 
     this.gameOverUI = new GameOverUI(this);
     this.overlayMessageUI = new OverlayMessageUI(this);
+    this.lootNotificationUI = new LootNotificationUI(this);
 
     this.equipmentWindow = new EquipmentWindow(this);
     this.inventoryWindow = new InventoryWindow(this);
