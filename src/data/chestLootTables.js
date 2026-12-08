@@ -16,15 +16,15 @@ export const chestLootTables = {
         min: 3,
         max: 10,
       },
+      // {
+      //   itemId: "berry",
+      //   weight: 15,
+      //   min: 2,
+      //   max: 5,
+      // },
       {
-        itemId: "berry",
-        weight: 15,
-        min: 2,
-        max: 5,
-      },
-      {
-        itemId: "wooden_wall_blueprint",
-        weight: 5,
+        itemId: "spike_blueprint",
+        weight: 10,
         min: 1,
         max: 1,
       },

@@ -11,7 +11,13 @@ export default class HotbarSystem {
       return ["healthPotion", "staminaPotion"];
     }
 
-    return ["wall", "tower", "campfire", "spike"];
+    const items = ["wall", "tower", "campfire"];
+
+    if (this.scene.inventorySystem.ownsBlueprint("spike")) {
+      items.push("spike");
+    }
+
+    return items;
   }
 
   getItemData(itemId) {

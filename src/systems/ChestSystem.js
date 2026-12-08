@@ -143,12 +143,18 @@ export default class ChestSystem {
 
   giveRewards(rewards) {
     const inventory = this.scene.inventorySystem;
-
     const addedRewards = [];
     const failedRewards = [];
 
     for (const reward of rewards) {
-      const success = inventory.addItem(reward.itemId, "resource", reward.amount);
+      let success = false;
+
+      if (reward.itemId.endsWith("_blueprint")) {
+        const buildingId = reward.itemId.replace("_blueprint", "");
+        success = inventory.unlockBlueprint(buildingId);
+      } else {
+        success = inventory.addItem(reward.itemId, "resource", reward.amount);
+      }
 
       if (success) {
         addedRewards.push(reward);

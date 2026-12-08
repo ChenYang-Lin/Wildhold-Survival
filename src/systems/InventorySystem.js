@@ -1,6 +1,10 @@
+import { BUILDINGS } from "../data/buildings.js";
+
 export default class InventorySystem {
   constructor(scene) {
     this.scene = scene;
+
+    this.unlockedBlueprints = new Set(["wall", "tower", "campfire"]);
 
     // Starter equipment for testing.
     this.ownedEquipment = new Set(["wooden_sword", "bow", "steel_helmet", "steel_armor", "leather_boots"]);
@@ -74,6 +78,19 @@ export default class InventorySystem {
       }
     }
     return false;
+  }
+
+  ownsBlueprint(buildingId) {
+    return this.unlockedBlueprints.has(buildingId);
+  }
+
+  unlockBlueprint(buildingId) {
+    if (!BUILDINGS[buildingId] || this.ownsBlueprint(buildingId)) {
+      return false;
+    }
+
+    this.unlockedBlueprints.add(buildingId);
+    return true;
   }
 
   ownsEquipment(id) {
