@@ -1,5 +1,6 @@
 import { BUILDINGS } from "../data/buildings.js";
 import { RESOURCES } from "../data/resources.js";
+import { EQUIPMENT } from "../data/equipment.js";
 
 export default class LootNotificationUI {
   constructor(scene) {
@@ -82,11 +83,29 @@ export default class LootNotificationUI {
   formatRewards(rewards) {
     const resourceAmounts = new Map();
     const blueprintRewards = [];
+    const equipmentRewards = [];
 
     for (const reward of rewards) {
-      const { itemId, amount } = reward;
+      const { itemId, amount, type } = reward;
 
-      if (itemId.endsWith("_blueprint")) {
+      // Equipment
+      if (type === "equipment") {
+        const equipment = EQUIPMENT[itemId];
+
+        if (!equipment) continue;
+
+        equipmentRewards.push({
+          id: itemId,
+          name: equipment.name,
+          icon: equipment.icon,
+          isEquipment: true,
+        });
+
+        continue;
+      }
+
+      // Blueprints
+      if (type === "blueprint") {
         const buildingId = itemId.replace("_blueprint", "");
         const building = BUILDINGS[buildingId];
 
@@ -104,13 +123,15 @@ export default class LootNotificationUI {
         continue;
       }
 
-      const resource = RESOURCES[itemId];
+      // Resources
+      if (type === "resource") {
+        const resource = RESOURCES[itemId];
 
-      if (!resource) continue;
+        if (!resource) continue;
 
-      const currentAmount = resourceAmounts.get(itemId) ?? 0;
-
-      resourceAmounts.set(itemId, currentAmount + amount);
+        const currentAmount = resourceAmounts.get(itemId) ?? 0;
+        resourceAmounts.set(itemId, currentAmount + amount);
+      }
     }
 
     const resourceRewards = [...resourceAmounts.entries()].map(([itemId, amount]) => {
@@ -123,11 +144,10 @@ export default class LootNotificationUI {
         spriteWidth: resource.spriteWidth,
         spriteHeight: resource.spriteHeight,
         amount,
-        isBlueprint: false,
       };
     });
 
-    return [...resourceRewards, ...blueprintRewards];
+    return [...resourceRewards, ...blueprintRewards, ...equipmentRewards];
   }
 
   createItems() {
@@ -150,12 +170,18 @@ export default class LootNotificationUI {
       const x = startX + index * (this.itemWidth + this.itemGap);
 
       const isBlueprint = reward.isBlueprint;
-      const cardColor = isBlueprint ? 0x49402a : 0x304335;
-      const borderColor = isBlueprint ? 0xe9c46a : 0x526d4e;
+      const isEquipment = reward.isEquipment;
+      const isSpecial = isBlueprint || isEquipment;
+
+      const cardColor = isBlueprint ? 0x49402a : isEquipment ? 0x343653 : 0x304335;
+
+      const borderColor = isBlueprint ? 0xe9c46a : isEquipment ? 0x9b9bd1 : 0x526d4e;
 
       const card = this.scene.add.rectangle(x, 10, this.itemWidth, 76, cardColor, 0.85).setStrokeStyle(1, borderColor);
 
-      const icon = this.scene.add.image(x, -2, reward.icon).setOrigin(0.5);
+      const icon = isEquipment ? this.scene.add.image(x, -2, "equipment", reward.icon) : this.scene.add.image(x, -2, reward.icon);
+
+      icon.setOrigin(0.5);
 
       const spriteWidth = reward.spriteWidth || 32;
       const spriteHeight = reward.spriteHeight || 32;
@@ -165,10 +191,10 @@ export default class LootNotificationUI {
       icon.setScale(scale);
 
       const amountText = this.scene.add
-        .text(x, 23, isBlueprint ? "NEW!" : `×${reward.amount}`, {
+        .text(x, 23, isSpecial ? "NEW!" : `×${reward.amount}`, {
           fontSize: "14px",
           fontStyle: "bold",
-          color: isBlueprint ? "#e9c46a" : "#ffffff",
+          color: isBlueprint || isEquipment ? "#e9c46a" : "#ffffff",
           stroke: "#000000",
           strokeThickness: 2,
         })
@@ -177,7 +203,7 @@ export default class LootNotificationUI {
       const nameText = this.scene.add
         .text(x, 42, reward.name, {
           fontSize: "10px",
-          color: isBlueprint ? "#e9c46a" : "#d9edc8",
+          color: isSpecial ? "#e9c46a" : "#d9edc8",
           fontStyle: "bold",
         })
         .setOrigin(0.5);

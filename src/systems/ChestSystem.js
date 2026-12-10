@@ -123,6 +123,7 @@ export default class ChestSystem {
 
     for (let i = 0; i < rewardCount; i++) {
       let randomWeight = Math.random() * totalWeight;
+      console.log(randomWeight);
 
       for (const item of lootTable.items) {
         randomWeight -= item.weight;
@@ -130,6 +131,7 @@ export default class ChestSystem {
         if (randomWeight < 0) {
           rewards.push({
             itemId: item.itemId,
+            type: item.type,
             amount: Phaser.Math.Between(item.min, item.max),
           });
 
@@ -149,10 +151,12 @@ export default class ChestSystem {
     for (const reward of rewards) {
       let success = false;
 
-      if (reward.itemId.endsWith("_blueprint")) {
+      if (reward.type === "equipment") {
+        success = inventory.addEquipment(reward.itemId);
+      } else if (reward.type === "blueprint") {
         const buildingId = reward.itemId.replace("_blueprint", "");
         success = inventory.unlockBlueprint(buildingId);
-      } else {
+      } else if (reward.type === "resource") {
         success = inventory.addItem(reward.itemId, "resource", reward.amount);
       }
 
