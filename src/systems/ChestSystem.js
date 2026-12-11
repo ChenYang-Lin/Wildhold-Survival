@@ -115,28 +115,59 @@ export default class ChestSystem {
       return [];
     }
 
-    const rewardCount = Phaser.Math.Between(lootTable.minRewards, lootTable.maxRewards);
+    const inventory = this.scene.inventorySystem;
 
-    const totalWeight = lootTable.items.reduce((total, item) => total + item.weight, 0);
+    // Remove equipment and blueprints the player already owns.
+    const availableItems = lootTable.items.filter((item) => {
+      if (item.type === "equipment") {
+        return !inventory.ownsEquipment(item.itemId);
+      }
+
+      if (item.type === "blueprint") {
+        const buildingId = item.itemId.replace("_blueprint", "");
+        return !inventory.ownsBlueprint(buildingId);
+      }
+
+      // Resources can always drop.
+      return true;
+    });
+
+    if (availableItems.length === 0) return [];
+
+    const rewardCount = Phaser.Math.Between(lootTable.minRewards, lootTable.maxRewards);
 
     const rewards = [];
 
-    for (let i = 0; i < rewardCount; i++) {
-      let randomWeight = Math.random() * totalWeight;
-      console.log(randomWeight);
+    // Select rewards using their weights.
+    for (let i = 0; i < rewardCount && availableItems.length > 0; i++) {
+      const totalWeight = availableItems.reduce((total, item) => total + item.weight, 0);
 
-      for (const item of lootTable.items) {
+      if (totalWeight <= 0) break;
+
+      let randomWeight = Math.random() * totalWeight;
+      let selectedItem = null;
+
+      for (const item of availableItems) {
         randomWeight -= item.weight;
 
         if (randomWeight < 0) {
-          rewards.push({
-            itemId: item.itemId,
-            type: item.type,
-            amount: Phaser.Math.Between(item.min, item.max),
-          });
-
+          selectedItem = item;
           break;
         }
+      }
+
+      if (!selectedItem) break;
+
+      rewards.push({
+        itemId: selectedItem.itemId,
+        type: selectedItem.type,
+        amount: Phaser.Math.Between(selectedItem.min, selectedItem.max),
+      });
+
+      // Unique rewards cannot appear twice in the same chest.
+      if (selectedItem.type === "equipment" || selectedItem.type === "blueprint") {
+        const index = availableItems.indexOf(selectedItem);
+        availableItems.splice(index, 1);
       }
     }
 
