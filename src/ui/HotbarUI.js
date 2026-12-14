@@ -76,7 +76,7 @@ export default class HotbarUI {
       .text(0, 0, "", {
         fontSize: "12px",
         fontFamily: "Inter",
-        fontStyle: "500",
+        fontStyle: "600",
         color: "#ffffff",
         align: "center",
       })
