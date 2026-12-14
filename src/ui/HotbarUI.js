@@ -75,8 +75,8 @@ export default class HotbarUI {
     const nameText = this.scene.add
       .text(0, 0, "", {
         fontSize: "12px",
-        fontFamily: "Arial, sans-serif",
-        fontStyle: "bold",
+        fontFamily: "Inter",
+        fontStyle: "500",
         color: "#ffffff",
         align: "center",
       })

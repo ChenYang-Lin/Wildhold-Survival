@@ -41,4 +41,11 @@ const config = {
   scene: [GameScene],
 };
 
-const game = new Phaser.Game(config);
+async function startGame() {
+  await document.fonts.load('12px "Inter"');
+  await document.fonts.ready;
+
+  const game = new Phaser.Game(config);
+}
+
+startGame();
