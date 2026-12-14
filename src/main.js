@@ -9,7 +9,7 @@ const config = {
 
   backgroundColor: "#2d2d2d",
 
-  pixelArt: true,
+  pixelArt: false,
   antialias: false,
   roundPixels: true,
 
