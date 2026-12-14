@@ -75,12 +75,10 @@ export default class HotbarUI {
     const nameText = this.scene.add
       .text(0, 0, "", {
         fontSize: "12px",
-        fontFamily: "Arial",
+        fontFamily: "Arial, sans-serif",
         fontStyle: "bold",
         color: "#ffffff",
         align: "center",
-        stroke: "#000000",
-        strokeThickness: 1,
       })
       .setOrigin(0.5)
       .setScrollFactor(0)
@@ -355,7 +353,10 @@ export default class HotbarUI {
       // Measure item name
       const itemName = itemData?.name ?? "";
 
-      slot.nameText.setFontSize(this.isMobile ? "12px" : "10px").setText(itemName);
+      slot.nameText
+        .setFontSize(this.isMobile ? "12px" : "10px")
+        .setText(itemName)
+        .setResolution(2);
 
       const nameWidth = slot.nameText.width;
 
@@ -554,7 +555,7 @@ export default class HotbarUI {
         .setSize(width + 4, height + 4)
         .setVisible(true);
 
-      slot.nameText.setPosition(x, y - height / 2 + 9);
+      slot.nameText.setPosition(Math.round(x), Math.round(y - height / 2 + 12));
 
       // Restore item icon rendering
       const itemData = this.scene.hotbarSystem.getItemData(slot.itemId);
