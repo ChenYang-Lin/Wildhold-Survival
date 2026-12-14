@@ -84,7 +84,8 @@ export default class HotbarUI {
       })
       .setOrigin(0.5)
       .setScrollFactor(0)
-      .setDepth(10003);
+      .setDepth(10003)
+      .setResolution(2);
 
     const icon = this.scene.add.image(0, 0, "").setScrollFactor(0).setDepth(10001);
 
