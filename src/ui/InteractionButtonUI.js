@@ -49,8 +49,7 @@ export default class InteractionButtonUI {
       })
       .setOrigin(0.5)
       .setScrollFactor(0)
-      .setDepth(10002)
-      .setResolution(2);
+      .setDepth(10002);
 
     this.setVisible(false);
     this.resetPosition();
