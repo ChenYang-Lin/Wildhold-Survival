@@ -74,13 +74,13 @@ export default class HotbarUI {
 
     const nameText = this.scene.add
       .text(0, 0, "", {
-        fontSize: "11px",
+        fontSize: "12px",
         fontFamily: "Arial",
         fontStyle: "bold",
         color: "#ffffff",
         align: "center",
         stroke: "#000000",
-        strokeThickness: 2,
+        strokeThickness: 1,
       })
       .setOrigin(0.5)
       .setScrollFactor(0)
@@ -354,7 +354,7 @@ export default class HotbarUI {
       // Measure item name
       const itemName = itemData?.name ?? "";
 
-      slot.nameText.setFontSize("10px").setText(itemName);
+      slot.nameText.setFontSize(this.isMobile ? "12px" : "10px").setText(itemName);
 
       const nameWidth = slot.nameText.width;
 
