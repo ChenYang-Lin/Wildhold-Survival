@@ -24,7 +24,8 @@ const config = {
     panicMax: 10,
   },
 
-  resolution: 1,
+  // smooth the text for device with higher pixel ratio
+  resolution: Math.min(window.devicePixelRatio || 1, 2),
 
   physics: {
     default: "arcade",
