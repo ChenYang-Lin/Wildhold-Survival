@@ -43,7 +43,7 @@ export default class InteractionButtonUI {
     // Action label.
     this.text = scene.add
       .text(0, 0, "", {
-        fontSize: isMobile ? "15px" : "17px",
+        fontSize: isMobile ? "13px" : "17px",
         color: "#ffffff",
         fontStyle: "bold",
       })
@@ -96,16 +96,16 @@ export default class InteractionButtonUI {
         const y = hotbarTop - 40;
 
         this.button.setPosition(x, y);
-        this.icon.setPosition(Math.round(x - 42), Math.round(y));
-        this.text.setPosition(Math.round(x + 17), Math.round(y));
+        this.icon.setPosition(x - 42, y);
+        this.text.setPosition(x + 17, y);
       } else {
         // Fallback during initial UI creation.
         const x = width / 2;
         const y = height - 150;
 
         this.button.setPosition(x, y);
-        this.icon.setPosition(Math.round(x - 42), Math.round(y));
-        this.text.setPosition(Math.round(x + 17), Math.round(y));
+        this.icon.setPosition(x - 42, y);
+        this.text.setPosition(x + 17, y);
       }
     } else {
       // PC: keep the existing top-center position.
