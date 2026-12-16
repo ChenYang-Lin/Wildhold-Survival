@@ -1,24 +1,39 @@
 import { TREE_STAGE } from "../data/treeStages.js";
 
 export default class Tree extends Phaser.Physics.Arcade.Sprite {
-  // The collider center is 80 pixels below the sprite origin.
-  static FOOT_OFFSET_Y = -80; // distance from middle of the sprite to the middle of the tree trunk (middle of the collider), 32 + 32 -> top edge of the tree collider, +16 -> center of the collider
+  static FOOT_OFFSET_Y = -80;
 
   constructor(scene, x, y) {
     super(scene, x, y, "tree", "tree_mature");
 
+    this.scene = scene;
+
+    this.setOrigin(0.5, 0.5);
+
     this.scene.add.existing(this);
     this.scene.physics.add.existing(this, true);
 
-    this.setOrigin(0.5, 0.5);
     this.body.setSize(32, 32);
-    // Place the collider's top-left corner 48 pixels from the sprite's left edge and 160 pixels from the sprite's top edge.
-    this.body.setOffset(48, 160); // 128 x 192, 32 + 16, distance from left edge to the left edge of tree trunk;  5 * 32;  distance from top edge to the top edge of tree trunk;
+    this.body.setOffset(48, 160);
 
+    // visual container.
+    this.visual = scene.add.container(x, y + 80);
+
+    // visible tree inside the container.
+    this.treeSprite = scene.add.image(0, -80, "tree", "tree_mature");
+    this.treeSprite.setOrigin(0.5, 0.5);
+
+    this.visual.add(this.treeSprite);
+
+    // The visual container rotates around the collider center.
     this.stage = TREE_STAGE.MATURE;
+    this.isDying = false;
+
     this.setStage(TREE_STAGE.MATURE);
 
+    this.setVisible(false);
     this.setDepth(this.body.bottom);
+    this.visual.setDepth(this.depth);
   }
 
   setGridPosition(gridX, gridY) {
@@ -33,55 +48,78 @@ export default class Tree extends Phaser.Physics.Arcade.Sprite {
       case TREE_STAGE.SPROUT:
         this.hp = 0;
         this.maxHP = 0;
-
         this.body.enable = false;
-        this.setFrame("tree_sprout");
-
+        this.treeSprite.setFrame("tree_sprout");
         break;
 
       case TREE_STAGE.SAPLING:
         this.hp = 1;
         this.maxHP = 1;
-
         this.body.enable = true;
-        this.setFrame("tree_sapling");
-
+        this.treeSprite.setFrame("tree_sapling");
         break;
 
       case TREE_STAGE.YOUNG:
         this.hp = 3;
         this.maxHP = 3;
-
         this.body.enable = true;
-        this.setFrame("tree_young");
-
+        this.treeSprite.setFrame("tree_young");
         break;
 
       case TREE_STAGE.MATURE:
         this.hp = 5;
         this.maxHP = 5;
-
         this.body.enable = true;
-        this.setFrame("tree_mature");
-
+        this.treeSprite.setFrame("tree_mature");
         break;
     }
+
+    this.visual.setAngle(0);
+    this.isDying = false;
   }
 
   takeDamage(amount) {
-    if (this.stage === TREE_STAGE.SPROUT) return;
+    if (this.stage === TREE_STAGE.SPROUT || this.isDying) return;
 
     this.hp -= amount;
 
-    this.scene.damageTextSystem.showDamage(this.body.center.x, this.body.center.y, this.depth, amount, "#ffff44"); // prettier-ignore
+    this.scene.damageTextSystem.showDamage(this.body.center.x, this.body.center.y, this.depth, amount, "#ffff44");
 
     if (this.hp <= 0) {
       this.die();
+      return;
     }
+
+    this.shake();
+  }
+
+  shake() {
+    this.scene.tweens.killTweensOf(this.visual);
+
+    this.visual.setAngle(0);
+
+    this.scene.tweens.add({
+      targets: this.visual,
+      angle: 3,
+      duration: 45,
+      ease: "Sine.easeInOut",
+      yoyo: true,
+      repeat: 2,
+      onComplete: () => {
+        if (this.active && !this.isDying) {
+          this.visual.setAngle(0);
+        }
+      },
+    });
   }
 
   die() {
-    this.scene.resourceManager.onTreeDestroyed(this);
+    if (this.isDying) return;
+
+    this.isDying = true;
+
+    const dropX = this.body.center.x;
+    const dropY = this.body.center.y;
 
     let numOfDrops = 0;
 
@@ -89,13 +127,40 @@ export default class Tree extends Phaser.Physics.Arcade.Sprite {
     else if (this.stage === TREE_STAGE.YOUNG) numOfDrops = 3;
     else if (this.stage === TREE_STAGE.MATURE) numOfDrops = 5;
 
-    this.scene.mapManager.freeTile(this.gridX, this.gridY);
+    this.scene.resourceManager.onTreeDestroyed(this);
 
-    // Spawn drops
-    for (let i = 0; i < numOfDrops; i++) {
-      this.scene.resourceSystem.spawnDrop("wood", this.x + Phaser.Math.Between(-10, 10), this.y + Phaser.Math.Between(-10, 10), 1);
+    this.body.enable = false;
+
+    this.scene.tweens.killTweensOf(this.visual);
+    this.visual.setAngle(0);
+
+    const fallDirection = Math.random() < 0.5 ? -1 : 1;
+
+    this.scene.tweens.add({
+      targets: this.visual,
+      angle: fallDirection * 85,
+      duration: 650,
+      ease: "Cubic.easeIn",
+      onComplete: () => {
+        this.scene.mapManager.freeTile(this.gridX, this.gridY);
+
+        for (let i = 0; i < numOfDrops; i++) {
+          this.scene.resourceSystem.spawnDrop("wood", dropX + Phaser.Math.Between(-10, 10), dropY + Phaser.Math.Between(-6, 6), 1);
+        }
+
+        this.destroy();
+      },
+    });
+  }
+
+  destroy(fromScene) {
+    if (this.visual) {
+      this.scene.tweens.killTweensOf(this.visual);
+      this.visual.destroy();
+      this.visual = null;
+      this.treeSprite = null;
     }
 
-    this.destroy();
+    super.destroy(fromScene);
   }
 }
