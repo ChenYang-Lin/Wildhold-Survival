@@ -384,6 +384,11 @@ export default class GameScene extends Phaser.Scene {
 
     this.player.update(delta);
 
+    // check whether the player is behind the tree -> Make the tree transparent.
+    this.trees.children.iterate((tree) => {
+      tree.updateTransparency(this.player);
+    });
+
     this.interactionSystem.update();
 
     this.questSystem.update();

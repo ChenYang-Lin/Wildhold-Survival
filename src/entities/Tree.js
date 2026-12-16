@@ -17,7 +17,7 @@ export default class Tree extends Phaser.Physics.Arcade.Sprite {
     this.body.setOffset(48, 160);
 
     // visual container.
-    this.visual = scene.add.container(x, y + 80);
+    this.visual = scene.add.container(x, y + 80); // +80 -> moving the rotation pivot down to the tree trunk
 
     // visible tree inside the container.
     this.treeSprite = scene.add.image(0, -80, "tree", "tree_mature");
@@ -25,7 +25,10 @@ export default class Tree extends Phaser.Physics.Arcade.Sprite {
 
     this.visual.add(this.treeSprite);
 
-    // The visual container rotates around the collider center.
+    // Transparent
+    this.isTransparent = false;
+    this.alphaTween = null;
+
     this.stage = TREE_STAGE.MATURE;
     this.isDying = false;
 
@@ -113,6 +116,57 @@ export default class Tree extends Phaser.Physics.Arcade.Sprite {
     });
   }
 
+  updateTransparency(player) {
+    if (!this.active || this.isDying || !player?.body) return;
+
+    const playerBody = player.body;
+
+    // Horizontal overlap with the tree's visual canopy.
+    const treeLeft = this.x - this.treeSprite.displayWidth / 2;
+    const treeRight = this.x + this.treeSprite.displayWidth / 2;
+
+    const overlapsHorizontally = playerBody.right > treeLeft && playerBody.left < treeRight;
+
+    // The tree's visual top and trunk center.
+    const treeTop = this.y - this.treeSprite.displayHeight / 2 + 32;
+    const trunkY = this.body.center.y;
+
+    // The player is behind the tree if their feet are
+    // inside the tree's vertical area but above its trunk center.
+    const isBehind = playerBody.bottom > treeTop && playerBody.bottom < trunkY;
+
+    const shouldBeTransparent = overlapsHorizontally && isBehind;
+
+    this.setTransparency(shouldBeTransparent);
+  }
+
+  setTransparency(transparent) {
+    const targetAlpha = transparent ? 0.65 : 1;
+
+    if (this.visual.alpha === targetAlpha) return;
+
+    // Avoid restarting the fade every frame.
+    if (this.isTransparent === transparent) return;
+
+    this.isTransparent = transparent;
+
+    // Stop only the previous alpha tween, not the shake rotation tween.
+    if (this.alphaTween) {
+      this.alphaTween.stop();
+      this.alphaTween = null;
+    }
+
+    this.alphaTween = this.scene.tweens.add({
+      targets: this.visual,
+      alpha: targetAlpha,
+      duration: 180,
+      ease: "Sine.easeOut",
+      onComplete: () => {
+        this.alphaTween = null;
+      },
+    });
+  }
+
   die() {
     if (this.isDying) return;
 
@@ -159,6 +213,11 @@ export default class Tree extends Phaser.Physics.Arcade.Sprite {
       this.visual.destroy();
       this.visual = null;
       this.treeSprite = null;
+    }
+
+    if (this.alphaTween) {
+      this.alphaTween.stop();
+      this.alphaTween = null;
     }
 
     super.destroy(fromScene);
