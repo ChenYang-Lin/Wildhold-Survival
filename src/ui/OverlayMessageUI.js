@@ -33,6 +33,18 @@ export default class OverlayMessageUI {
 
     // Container
     this.container = this.scene.add.container(0, 0, [this.overlay, this.title, this.subtitle]).setDepth(20000).setVisible(false); // prettier-ignore
+
+    this.resetUIPosition();
+  }
+
+  resetUIPosition() {
+    const width = this.scene.scale.width;
+    const height = this.scene.scale.height;
+
+    this.overlay.setSize(width, height);
+
+    this.title.setPosition(width / 2, height / 2 - 30);
+    this.subtitle.setPosition(width / 2, height / 2 + 15);
   }
 
   show(title, subtitle = "") {

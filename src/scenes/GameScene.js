@@ -273,6 +273,7 @@ export default class GameScene extends Phaser.Scene {
     this.healthUI?.resetUIPosition();
     this.hotbarUI?.resetUIPosition();
     this.windowButtonsUI?.resetUIPosition();
+    this.overlayMessageUI?.resetUIPosition();
   }
 
   getScreenWidth() {
