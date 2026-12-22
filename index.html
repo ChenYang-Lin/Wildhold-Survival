@@ -60,9 +60,62 @@
         background-position: center;
         background-repeat: no-repeat;
       }
+
+      #rotate-message {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+
+        background: #10251f;
+        color: white;
+
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+
+        padding: 24px;
+      }
+
+      .rotate-content {
+        max-width: 320px;
+      }
+
+      .rotate-icon {
+        font-size: 64px;
+        margin-bottom: 20px;
+      }
+
+      .rotate-content h2 {
+        font-size: 22px;
+        margin-bottom: 12px;
+      }
+
+      .rotate-content p {
+        color: #c5d5ca;
+        line-height: 1.5;
+      }
+
+      @media (orientation: portrait) and (max-width: 900px) {
+        #rotate-message {
+          display: flex;
+        }
+
+        #game-container {
+          visibility: hidden;
+        }
+      }
     </style>
   </head>
   <body>
+    <div id="rotate-message">
+      <div class="rotate-content">
+        <div class="rotate-icon">↻</div>
+        <h2>Please rotate your device</h2>
+        <p>Wildhold Survival is best played in landscape mode.</p>
+      </div>
+    </div>
+
     <div id="game-container"></div>
 
     <script type="module" src="src/main.js"></script>

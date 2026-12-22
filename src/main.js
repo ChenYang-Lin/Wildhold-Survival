@@ -25,7 +25,6 @@ const config = {
     panicMax: 10,
   },
 
-  // smooth the text for device with higher pixel ratio
   resolution: Math.min(window.devicePixelRatio || 1, 2),
 
   physics: {
@@ -44,4 +43,18 @@ const config = {
   scene: [PreloadScene, GameScene],
 };
 
-const game = new Phaser.Game(config);
+async function startGame() {
+  // Request landscape orientation where supported.
+  try {
+    if (screen.orientation?.lock) {
+      await screen.orientation.lock("landscape");
+    }
+  } catch (error) {
+    // Browsers may reject this unless triggered by a user gesture.
+    console.log("Landscape orientation lock unavailable.");
+  }
+
+  new Phaser.Game(config);
+}
+
+startGame();
