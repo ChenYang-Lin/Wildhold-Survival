@@ -15,8 +15,7 @@ const config = {
   roundPixels: true,
 
   scale: {
-    mode: Phaser.Scale.RESIZE,
-    autoCenter: Phaser.Scale.CENTER_BOTH,
+    mode: Phaser.Scale.NONE,
     zoom: 1,
   },
 
@@ -43,18 +42,30 @@ const config = {
   scene: [PreloadScene, GameScene],
 };
 
-async function startGame() {
-  // Request landscape orientation where supported.
-  try {
-    if (screen.orientation?.lock) {
-      await screen.orientation.lock("landscape");
-    }
-  } catch (error) {
-    // Browsers may reject this unless triggered by a user gesture.
-    console.log("Landscape orientation lock unavailable.");
-  }
+const game = new Phaser.Game(config);
 
-  new Phaser.Game(config);
+let resizeTimeout;
+
+function resizeGame() {
+  clearTimeout(resizeTimeout);
+
+  // Wait for the browser to finish updating its viewport.
+  resizeTimeout = setTimeout(() => {
+    const container = document.getElementById("game-container");
+
+    if (!container || !game.isBooted) return;
+
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+
+    if (width <= 0 || height <= 0) return;
+
+    game.scale.resize(width, height);
+  }, 250);
 }
 
-startGame();
+window.addEventListener("resize", resizeGame);
+window.addEventListener("orientationchange", resizeGame);
+
+// Also listen for mobile browser viewport changes.
+window.visualViewport?.addEventListener("resize", resizeGame);
