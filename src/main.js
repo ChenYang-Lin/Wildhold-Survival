@@ -1,3 +1,4 @@
+import PreloadScene from "./scenes/PreloadScene.js";
 import GameScene from "./scenes/GameScene.js";
 
 const config = {
@@ -38,14 +39,9 @@ const config = {
     createContainer: true,
   },
 
-  scene: [GameScene],
+  transparent: true,
+
+  scene: [PreloadScene, GameScene],
 };
 
-async function startGame() {
-  await document.fonts.load('12px "Inter"');
-  await document.fonts.ready;
-
-  const game = new Phaser.Game(config);
-}
-
-startGame();
+const game = new Phaser.Game(config);
