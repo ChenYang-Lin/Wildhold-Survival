@@ -63,9 +63,12 @@ function resizeGame() {
 
     if (width <= 0 || height <= 0) return;
 
-    if (game.scale.width !== width || game.scale.height !== height) {
-      game.scale.resize(width, height);
+    if (game.scale.width === width && game.scale.height === height) {
+      container.classList.remove("resizing");
+      return;
     }
+
+    game.scale.resize(width, height);
 
     // Wait for the resized canvas to render before revealing it.
     requestAnimationFrame(() => {

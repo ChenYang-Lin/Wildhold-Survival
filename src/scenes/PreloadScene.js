@@ -11,6 +11,22 @@ export default class PreloadScene extends Phaser.Scene {
   }
 
   preload() {
+    // Loading Screen
+    this.load.on("progress", (value) => {
+      const percentage = Math.min(100, Math.max(0, Math.floor(value * 100)));
+
+      const fill = document.getElementById("loading-fill");
+      const percentText = document.getElementById("loading-percent");
+
+      if (fill) {
+        fill.style.width = `${percentage}%`;
+      }
+
+      if (percentText) {
+        percentText.textContent = `${percentage}%`;
+      }
+    });
+
     // Entities
     Player.preload(this);
     Goblin.preload(this);
@@ -65,6 +81,22 @@ export default class PreloadScene extends Phaser.Scene {
       console.error("Failed to load Inter font:", error);
     }
 
+    const fill = document.getElementById("loading-fill");
+    const percentText = document.getElementById("loading-percent");
+
+    if (fill) {
+      fill.style.width = "100%";
+    }
+
+    if (percentText) {
+      percentText.textContent = "100%";
+    }
+
     this.scene.start("GameScene");
+
+    // Give the gameplay scene a moment to start before removing the overlay.
+    setTimeout(() => {
+      document.getElementById("loading-screen")?.classList.add("hidden");
+    }, 150);
   }
 }

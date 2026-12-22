@@ -6,121 +6,14 @@
 
     <title>Wildhold Survival</title>
 
+    <link rel="stylesheet" href="src/ui/styles/game-shell.css" />
     <link rel="stylesheet" href="src/ui/styles/equipment-window.css" />
     <link rel="stylesheet" href="src/ui/styles/inventory-window.css" />
 
     <script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.js"></script>
-    <style>
-      @font-face {
-        font-family: "Inter";
-        src: url("./assets/fonts/InterVariable.woff2") format("woff2");
-        font-weight: 100 900;
-        font-style: normal;
-        font-display: block;
-      }
-
-      * {
-        margin: 0;
-        padding: 0;
-      }
-
-      html,
-      body {
-        width: 100%;
-        height: 100%;
-        overflow: hidden;
-        background: #10251f;
-
-        touch-action: none;
-
-        -webkit-user-select: none;
-        user-select: none;
-        -webkit-touch-callout: none;
-        -webkit-tap-highlight-color: transparent;
-      }
-      canvas {
-        image-rendering: pixelated;
-        image-rendering: crisp-edges;
-
-        /* Prevent text selection / blue highlight on mobile device*/
-        touch-action: none;
-        -webkit-user-select: none;
-        user-select: none;
-        -webkit-touch-callout: none;
-        -webkit-tap-highlight-color: transparent;
-      }
-
-      #game-container {
-        position: fixed;
-        inset: 0;
-
-        width: 100%;
-        height: 100%;
-        overflow: hidden;
-
-        background-color: #10251f;
-        background-image: url("./assets/ui/loading-background.png");
-        background-size: cover;
-        background-position: center;
-        background-repeat: no-repeat;
-      }
-
-      #rotate-message {
-        display: none;
-        position: fixed;
-        inset: 0;
-        z-index: 99999;
-
-        background: #10251f;
-        color: white;
-
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-
-        padding: 24px;
-      }
-
-      .rotate-content {
-        max-width: 320px;
-      }
-
-      .rotate-icon {
-        font-size: 64px;
-        margin-bottom: 20px;
-      }
-
-      .rotate-content h2 {
-        font-size: 22px;
-        margin-bottom: 12px;
-      }
-
-      .rotate-content p {
-        color: #c5d5ca;
-        line-height: 1.5;
-      }
-
-      @media (orientation: portrait) and (max-width: 900px) {
-        #rotate-message {
-          display: flex;
-        }
-
-        #game-container {
-          visibility: hidden;
-        }
-      }
-
-      /* hide the canvas during resizing */
-      #game-container canvas {
-        visibility: visible;
-      }
-
-      #game-container.resizing canvas {
-        visibility: hidden;
-      }
-    </style>
   </head>
   <body>
+    <!-- Rotation overlay -->
     <div id="rotate-message">
       <div class="rotate-content">
         <div class="rotate-icon">↻</div>
@@ -129,6 +22,24 @@
       </div>
     </div>
 
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+      <img id="loading-title" src="./assets/ui/wildhold_title_logo.png" alt="Wildhold Survival" />
+
+      <div id="loading-label">Loading...</div>
+
+      <div class="loading-bar">
+        <div class="loading-track">
+          <div id="loading-fill"></div>
+        </div>
+
+        <img class="loading-bar-frame" src="./assets/ui/wildhold_loading_bar_frame.png" alt="" />
+      </div>
+
+      <div id="loading-percent">0%</div>
+    </div>
+
+    <!-- Game contianer -->
     <div id="game-container"></div>
 
     <script type="module" src="src/main.js"></script>
