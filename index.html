@@ -109,6 +109,15 @@
           visibility: hidden;
         }
       }
+
+      /* hide the canvas during resizing */
+      #game-container canvas {
+        visibility: visible;
+      }
+
+      #game-container.resizing canvas {
+        visibility: hidden;
+      }
     </style>
   </head>
   <body>

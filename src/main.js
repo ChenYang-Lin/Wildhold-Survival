@@ -5,6 +5,7 @@ const config = {
   type: Phaser.AUTO,
   parent: "game-container",
 
+  // Initial size only. Resize after Phaser boots.
   width: 800,
   height: 600,
 
@@ -46,26 +47,43 @@ const game = new Phaser.Game(config);
 
 let resizeTimeout;
 
+const container = document.getElementById("game-container");
+
 function resizeGame() {
   clearTimeout(resizeTimeout);
 
-  // Wait for the browser to finish updating its viewport.
-  resizeTimeout = setTimeout(() => {
-    const container = document.getElementById("game-container");
+  // Immediately hide the canvas while the viewport changes.
+  container.classList.add("resizing");
 
-    if (!container || !game.isBooted) return;
+  resizeTimeout = setTimeout(() => {
+    if (!game.isBooted) return;
 
     const width = container.clientWidth;
     const height = container.clientHeight;
 
     if (width <= 0 || height <= 0) return;
 
-    game.scale.resize(width, height);
+    if (game.scale.width !== width || game.scale.height !== height) {
+      game.scale.resize(width, height);
+    }
+
+    // Wait for the resized canvas to render before revealing it.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        container.classList.remove("resizing");
+      });
+    });
   }, 250);
 }
 
+// Initial resize after Phaser boots.
+game.events.once(Phaser.Core.Events.READY, resizeGame);
+
+// Observe actual container dimensions.
+const resizeObserver = new ResizeObserver(resizeGame);
+resizeObserver.observe(container);
+
+// Browser resize fallbacks.
 window.addEventListener("resize", resizeGame);
 window.addEventListener("orientationchange", resizeGame);
-
-// Also listen for mobile browser viewport changes.
 window.visualViewport?.addEventListener("resize", resizeGame);
