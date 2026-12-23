@@ -1,4 +1,6 @@
-export default class Campfire extends Phaser.Physics.Arcade.Sprite {
+import Building from "./Building.js";
+
+export default class Campfire extends Building {
   constructor(scene, x, y) {
     super(scene, x, y, "campfire", "campfire_idle");
     this.scene = scene;
@@ -59,12 +61,7 @@ export default class Campfire extends Phaser.Physics.Arcade.Sprite {
   }
 
   die() {
-    if (this.scene.gameStateManager.isGameOver()) return;
-
-    this.scene.gameStateManager.gameOver();
-
-    const message = "CAMPFIRE DESTROYED\nGAME OVER";
-    this.scene.gameOverUI.showGameOverScreen(message);
+    super.die();
   }
 
   update() {
