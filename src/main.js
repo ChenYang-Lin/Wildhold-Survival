@@ -1,4 +1,5 @@
 import PreloadScene from "./scenes/PreloadScene.js";
+import StartScene from "./scenes/StartScene.js";
 import GameScene from "./scenes/GameScene.js";
 
 const config = {
@@ -40,7 +41,7 @@ const config = {
 
   transparent: true,
 
-  scene: [PreloadScene, GameScene],
+  scene: [PreloadScene, StartScene, GameScene],
 };
 
 const game = new Phaser.Game(config);

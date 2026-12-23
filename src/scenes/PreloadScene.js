@@ -27,6 +27,9 @@ export default class PreloadScene extends Phaser.Scene {
       }
     });
 
+    // Start Screen
+    this.load.image("game_title", "assets/ui/wildhold_title_logo.png");
+
     // Entities
     Player.preload(this);
     Goblin.preload(this);
@@ -92,7 +95,7 @@ export default class PreloadScene extends Phaser.Scene {
       percentText.textContent = "100%";
     }
 
-    this.scene.start("GameScene");
+    this.scene.start("StartScene");
 
     // Give the gameplay scene a moment to start before removing the overlay.
     setTimeout(() => {
