@@ -308,6 +308,10 @@ export default class GameScene extends Phaser.Scene {
   }
 
   updatePlayerUIPosition() {
+    if (this.gameStateManager?.isPaused() || this.gameStateManager?.isGameOver()) {
+      return;
+    }
+
     const totalX = this.player.x + this.playerRemainderX;
     const totalY = this.player.y + this.playerRemainderY;
 
@@ -334,7 +338,6 @@ export default class GameScene extends Phaser.Scene {
     }
 
     if (this.gameStateManager.isGameOver()) {
-      this.physics.pause();
       return;
     }
 

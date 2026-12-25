@@ -2,6 +2,79 @@ export default class GameOverUI {
   constructor(scene) {
     this.scene = scene;
     this.visible = false;
+
+    this.container = scene.add.container(0, 0);
+    this.container.setScrollFactor(0);
+    this.container.setDepth(10000);
+
+    // Dark background
+    this.overlay = scene.add.rectangle(0, 0, 0, 0, 0x000000, 0.75);
+    this.overlay.setOrigin(0.5);
+
+    // Game over message
+    this.messageText = scene.add.text(0, 0, "", {
+      fontFamily: "Inter",
+      fontSize: "32px",
+      fontStyle: "bold",
+      color: "#ffdfbd",
+      align: "center",
+      stroke: "#24150e",
+      strokeThickness: 5,
+    });
+    this.messageText.setOrigin(0.5);
+
+    // Restart button
+    this.buttonGroup = scene.add.container(0, 0);
+
+    const shadow = scene.add.rectangle(0, 5, 264, 80, 0x17130e);
+
+    this.buttonFrame = scene.add.rectangle(0, 0, 260, 76, 0x51331f);
+    this.buttonFrame.setStrokeStyle(4, 0x2b1b12);
+
+    this.buttonFace = scene.add.rectangle(0, 0, 244, 60, 0x80512f);
+    this.buttonFace.setStrokeStyle(2, 0xc49a5a);
+
+    const highlight = scene.add.rectangle(0, -23, 220, 3, 0xb9854b);
+
+    this.restartText = scene.add.text(0, 0, "RESTART", {
+      fontFamily: "Inter",
+      fontSize: "26px",
+      fontStyle: "bold",
+      color: "#fff0d2",
+      stroke: "#382316",
+      strokeThickness: 5,
+    });
+    this.restartText.setOrigin(0.5);
+
+    this.buttonGroup.add([shadow, this.buttonFrame, this.buttonFace, highlight, this.restartText]);
+
+    // Invisible interaction area (separate from the UI container)
+    this.buttonHitArea = scene.add.zone(0, 0, 260, 76);
+
+    this.buttonHitArea.setOrigin(0.5).setScrollFactor(0).setDepth(10001).setInteractive({ useHandCursor: true });
+
+    this.buttonHitArea.on("pointerover", () => {
+      this.buttonFace.setFillStyle(0x98663c);
+    });
+
+    this.buttonHitArea.on("pointerout", () => {
+      this.buttonFace.setFillStyle(0x80512f);
+    });
+
+    this.buttonHitArea.on("pointerdown", () => {
+      this.restartGame();
+    });
+    this.container.add([this.overlay, this.messageText, this.buttonGroup]);
+
+    this.layout();
+
+    scene.scale.on("resize", this.layout, this);
+
+    scene.events.once("shutdown", () => {
+      scene.scale.off("resize", this.layout, this);
+    });
+
+    this.container.setVisible(false);
   }
 
   showGameOverScreen(message) {
@@ -9,47 +82,43 @@ export default class GameOverUI {
 
     this.visible = true;
 
-    const centerX = this.scene.cameras.main.centerX;
-    const centerY = this.scene.cameras.main.centerY;
+    this.messageText.setText(message);
+    this.layout();
 
-    this.scene.add
-      .text(this.scene.cameras.main.centerX, this.scene.cameras.main.centerY, message, {
-        fontSize: "28px",
-        color: "#ff0000",
-        align: "center",
-        stroke: "#000000",
-        strokeThickness: 3,
-      })
-      .setOrigin(0.5)
-      .setScrollFactor(0)
-      .setDepth(10001);
+    this.container.setVisible(true);
+  }
 
-    const restartButton = this.scene.add
-      .text(centerX, centerY + 60, "RESTART", {
-        fontSize: "24px",
-        backgroundColor: "#333333",
-        padding: { x: 12, y: 8 },
-      })
-      .setOrigin(0.5)
-      .setScrollFactor(0)
-      .setInteractive({ useHandCursor: true })
-      .setDepth(10001);
+  layout() {
+    const camera = this.scene.cameras.main;
+    const width = camera.width;
+    const height = camera.height;
 
-    restartButton.on("pointerdown", () => {
-      // Prevent multiple taps.
-      restartButton.disableInteractive();
+    const centerX = camera.centerX;
+    const centerY = camera.centerY;
 
-      // Restart on the next clock tick.
-      this.scene.time.delayedCall(0, () => {
-        this.scene.scene.restart();
-      });
-    });
+    this.container.setPosition(centerX, centerY);
 
-    // dark overlay
-    this.scene.add
-      .rectangle(0, 0, this.scene.cameras.main.width, this.scene.cameras.main.height, 0x000000, 0.7)
-      .setOrigin(0)
-      .setScrollFactor(0)
-      .setDepth(10000);
+    this.overlay.setSize(width, height);
+
+    this.messageText.setPosition(0, -height * 0.12);
+
+    const buttonY = height * 0.1;
+
+    this.buttonGroup.setPosition(0, buttonY);
+
+    // The interaction zone is outside the container,
+    // so use screen coordinates.
+    this.buttonHitArea.setPosition(centerX, centerY + buttonY);
+  }
+
+  restartGame() {
+    if (!this.visible) return;
+
+    console.log("restart game");
+
+    this.visible = false;
+    this.buttonHitArea.disableInteractive();
+
+    this.scene.scene.restart();
   }
 }
