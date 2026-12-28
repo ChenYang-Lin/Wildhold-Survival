@@ -44,6 +44,8 @@ import LootNotificationUI from "../ui/LootNotificationUI.js";
 // Factories
 import BuffFactory from "../factories/BuffFactory.js";
 import AuraFactory from "../factories/AuraFactory.js";
+import GameplayTimerManager from "../systems/GameplayTimerManager.js";
+import PauseUI from "../ui/PauseUI.js";
 
 export default class GameScene extends Phaser.Scene {
   constructor() {
@@ -62,6 +64,8 @@ export default class GameScene extends Phaser.Scene {
 
     this.mapManager = new MapManager(this);
     this.mapManager.load();
+
+    this.gameplayTimerManager = new GameplayTimerManager(this);
 
     this.createData();
     this.createEntities();
@@ -171,6 +175,8 @@ export default class GameScene extends Phaser.Scene {
 
     this.equipmentWindow = new EquipmentWindow(this);
     this.inventoryWindow = new InventoryWindow(this);
+
+    this.pauseUI = new PauseUI(this);
 
     this.windowButtonsUI = new WindowButtonsUI(this);
 

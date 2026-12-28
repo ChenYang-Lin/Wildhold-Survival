@@ -98,7 +98,7 @@ export default class AttackComponent {
     this.playAttackAnimation(attack, duration);
 
     // Schedule attack action
-    this.hitTimerEvent = this.owner.scene.time.delayedCall(hitDelay, () => {
+    this.hitTimerEvent = this.owner.scene.gameplayTimerManager.delayedCall(hitDelay, () => {
       this.hitTimerEvent = null;
 
       if (!this.owner.active) return;
@@ -123,12 +123,12 @@ export default class AttackComponent {
   cancelAttack() {
     // cancel timers
     if (this.hitTimerEvent) {
-      this.hitTimerEvent.remove(false);
+      this.owner.scene.gameplayTimerManager.remove(this.hitTimerEvent);
       this.hitTimerEvent = null;
     }
 
     if (this.hitboxTimerEvent) {
-      this.hitboxTimerEvent.remove(false);
+      this.owner.scene.gameplayTimerManager.remove(this.hitboxTimerEvent);
       this.hitboxTimerEvent = null;
     }
 
@@ -303,7 +303,7 @@ export default class AttackComponent {
     });
 
     // Clear hitbox
-    this.hitboxTimerEvent = this.owner.scene.time.delayedCall(attack.hitboxDuration, () => {
+    this.hitboxTimerEvent = this.owner.scene.gameplayTimerManager.delayedCall(attack.hitboxDuration, () => {
       this.hitboxTimerEvent = null;
 
       if (hitbox.active) {

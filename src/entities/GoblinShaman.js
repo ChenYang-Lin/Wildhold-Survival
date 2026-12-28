@@ -30,7 +30,7 @@ export default class GoblinShaman extends Enemy {
     this.castingTime = 2000;
     this.isCastingSpell = false;
 
-    this.spellCastEvent = this.scene.time.addEvent({
+    this.spellCastEvent = this.scene.gameplayTimerManager.addEvent({
       delay: this.spellCooldown,
       loop: true,
       callback: () => {
@@ -114,7 +114,7 @@ export default class GoblinShaman extends Enemy {
     });
 
     // Destroy hitbox
-    this.scene.time.delayedCall(this.hitboxLifetime, () => {
+    this.scene.gameplayTimerManager.delayedCall(this.hitboxLifetime, () => {
       hitbox.destroy();
     });
   }
@@ -159,7 +159,7 @@ export default class GoblinShaman extends Enemy {
 
       this.castBar.show(this.castingTime);
 
-      this.scene.time.delayedCall(this.castingTime, () => {
+      this.scene.gameplayTimerManager.delayedCall(this.castingTime, () => {
         if (!this.active) return;
         if (!this.isCastingSpell) return;
         if (this.aiState === this.STATE_FLINCH) return;
@@ -226,7 +226,11 @@ export default class GoblinShaman extends Enemy {
   }
 
   die() {
-    this.spellCastEvent.remove();
+    if (this.spellCastEvent) {
+      this.scene.gameplayTimerManager.remove(this.spellCastEvent);
+      this.spellCastEvent = null;
+    }
+
     super.die();
   }
 

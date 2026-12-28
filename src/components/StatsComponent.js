@@ -107,14 +107,14 @@ export default class StatsComponent {
   }
 
   createBuffTimer(id, duration) {
-    return this.owner.scene.time.delayedCall(duration, () => this.removeBuff(id));
+    return this.owner.scene.gameplayTimerManager.delayedCall(duration, () => this.removeBuff(id));
   }
 
   applyBuff(buff) {
     const existing = this.findBuff(buff.effectType);
 
     if (existing) {
-      existing.timer.remove();
+      this.owner.scene.gameplayTimerManager.remove(existing.timer);
 
       buff.id = existing.buff.id;
 
@@ -147,7 +147,7 @@ export default class StatsComponent {
 
     entry.aura?.destroy();
 
-    entry.timer?.remove();
+    this.owner.scene.gameplayTimerManager.remove(entry.timer);
 
     this.activeBuffs.delete(id);
 
@@ -156,7 +156,7 @@ export default class StatsComponent {
 
   destroy() {
     for (const entry of this.activeBuffs.values()) {
-      entry.timer?.remove();
+      this.owner.scene.gameplayTimerManager.remove(entry.timer);
       entry.aura?.destroy();
     }
 

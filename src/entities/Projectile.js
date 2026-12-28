@@ -15,7 +15,9 @@ export default class Projectile extends Phaser.Physics.Arcade.Sprite {
 
     this.lifeTime = 1000;
 
-    this.scene.time.delayedCall(this.lifeTime, () => {
+    this.lifeTimer = this.scene.gameplayTimerManager.delayedCall(this.lifeTime, () => {
+      this.lifeTimer = null;
+
       if (this.active) {
         this.destroy();
       }
@@ -24,7 +26,7 @@ export default class Projectile extends Phaser.Physics.Arcade.Sprite {
 
   hit(enemy) {
     enemy.takeDamage(this.damage);
-    this.destroy();
+    this.die();
   }
 
   update() {
@@ -35,5 +37,16 @@ export default class Projectile extends Phaser.Physics.Arcade.Sprite {
     }
 
     this.scene.physics.velocityFromRotation(this.rotation, this.speed, this.body.velocity); // prettier-ignore
+  }
+
+  die() {
+    if (!this.active) return;
+
+    if (this.lifeTimer) {
+      this.scene.gameplayTimerManager.remove(this.lifeTimer);
+      this.lifeTimer = null;
+    }
+
+    this.destroy();
   }
 }

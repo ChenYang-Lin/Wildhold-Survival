@@ -20,6 +20,9 @@ export default class Tower extends Building {
     this.fireRate = 1000;
     this.canShoot = true;
 
+    this.shootTimer = null;
+    this.cooldownTimer = null;
+
     this.targetMode = "closest";
   }
 
@@ -75,7 +78,9 @@ export default class Tower extends Building {
 
     this.playShootAnimation();
 
-    this.scene.time.delayedCall(500, () => {
+    this.shootTimer = this.scene.gameplayTimerManager.delayedCall(500, () => {
+      this.shootTimer = null;
+
       if (!this.active) return;
 
       this.spawnProjectile(target);
@@ -93,7 +98,9 @@ export default class Tower extends Building {
   }
 
   startCooldown() {
-    this.scene.time.delayedCall(this.fireRate, () => {
+    this.cooldownTimer = this.scene.gameplayTimerManager.delayedCall(this.fireRate, () => {
+      this.cooldownTimer = null;
+
       if (this.active) {
         this.canShoot = true;
       }
@@ -114,6 +121,16 @@ export default class Tower extends Building {
   }
 
   die() {
+    if (this.shootTimer) {
+      this.scene.gameplayTimerManager.remove(this.shootTimer);
+      this.shootTimer = null;
+    }
+
+    if (this.cooldownTimer) {
+      this.scene.gameplayTimerManager.remove(this.cooldownTimer);
+      this.cooldownTimer = null;
+    }
+
     this.weapon.destroy();
 
     super.die();

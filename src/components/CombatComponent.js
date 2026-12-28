@@ -21,14 +21,13 @@ export default class CombatComponent {
   startAttackCooldown() {
     this.canAttack = false;
 
-    this.scene.time.delayedCall(this.attackCooldown, () => {
+    this.scene.gameplayTimerManager.delayedCall(this.attackCooldown, () => {
       if (this.owner.active) {
         this.canAttack = true;
       }
     });
   }
 
-  // check if target in attack range
   isTargetInAttackRange(target) {
     if (!target) return false;
 
@@ -39,17 +38,17 @@ export default class CombatComponent {
 
   cancelAttack() {
     if (this.windupTimer) {
-      this.windupTimer.remove(false);
+      this.scene.gameplayTimerManager.remove(this.windupTimer);
       this.windupTimer = null;
     }
 
     if (this.attackDelayTimer) {
-      this.attackDelayTimer.remove(false);
+      this.scene.gameplayTimerManager.remove(this.attackDelayTimer);
       this.attackDelayTimer = null;
     }
 
     if (this.attackRecoverTimer) {
-      this.attackRecoverTimer.remove(false);
+      this.scene.gameplayTimerManager.remove(this.attackRecoverTimer);
       this.attackRecoverTimer = null;
     }
   }
@@ -59,7 +58,7 @@ export default class CombatComponent {
 
     this.startAttackCooldown();
 
-    this.attackDelayTimer = this.scene.time.delayedCall(this.attackDelay, () => {
+    this.attackDelayTimer = this.scene.gameplayTimerManager.delayedCall(this.attackDelay, () => {
       this.attackDelayTimer = null;
 
       if (!this.owner.active) return;
@@ -69,7 +68,7 @@ export default class CombatComponent {
       this.owner.attack();
     });
 
-    this.attackRecoverTimer = this.scene.time.delayedCall(this.attackRecoverDuration, () => {
+    this.attackRecoverTimer = this.scene.gameplayTimerManager.delayedCall(this.attackRecoverDuration, () => {
       this.attackRecoverTimer = null;
 
       if (!this.owner.active) return;
@@ -83,7 +82,7 @@ export default class CombatComponent {
   startAttackSequence(options) {
     this.cancelAttack();
 
-    this.windupTimer = this.scene.time.delayedCall(this.windupDuration, () => {
+    this.windupTimer = this.scene.gameplayTimerManager.delayedCall(this.windupDuration, () => {
       this.windupTimer = null;
 
       if (!this.owner.active) return;

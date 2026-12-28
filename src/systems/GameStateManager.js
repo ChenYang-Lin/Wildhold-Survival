@@ -5,41 +5,74 @@ export default class GameStateManager {
     this.scene = scene;
     this.state = GAME_STATE.RUNNING;
 
+    // Multiple systems can independently request a pause.
+    this.pauseReasons = new Set();
+
     // Restore systems in case the previous run ended while paused.
     this.scene.physics.resume();
     this.scene.time.paused = false;
     this.scene.tweens.resumeAll();
     this.scene.anims.resumeAll();
+
+    this.scene.inputController?.setGameplayInputEnabled(true);
   }
 
-  pause() {
-    if (this.state !== GAME_STATE.RUNNING) return;
+  pause(reason = "manual") {
+    if (this.isGameOver()) return;
 
-    this.state = GAME_STATE.PAUSED;
-    this.scene.physics.pause();
+    // Avoid adding the same pause reason twice.
+    if (this.pauseReasons.has(reason)) return;
+
+    this.pauseReasons.add(reason);
+
+    // Only perform the actual pause when transitioning from running to paused.
+    if (this.state === GAME_STATE.RUNNING) {
+      this.state = GAME_STATE.PAUSED;
+
+      this.scene.physics.pause();
+      this.scene.gameplayTimerManager.pause();
+      this.scene.inputController?.setGameplayInputEnabled(false);
+
+      console.log("Game paused:", [...this.pauseReasons]);
+    }
   }
 
-  resume() {
-    if (this.state !== GAME_STATE.PAUSED) return;
+  resume(reason = "manual") {
+    if (this.isGameOver()) return;
+
+    // Ignore requests for reasons that aren't currently active.
+    if (!this.pauseReasons.has(reason)) return;
+
+    this.pauseReasons.delete(reason);
+
+    // Remain paused while any pause reason is still active.
+    if (this.pauseReasons.size > 0) {
+      console.log("Still paused:", [...this.pauseReasons]);
+      return;
+    }
 
     this.state = GAME_STATE.RUNNING;
+
     this.scene.physics.resume();
+    this.scene.gameplayTimerManager.resume();
+    this.scene.inputController?.setGameplayInputEnabled(true);
+
+    console.log("Game resumed");
   }
 
   gameOver() {
     if (this.isGameOver()) return;
 
     this.state = GAME_STATE.GAME_OVER;
+    this.pauseReasons.clear();
 
-    // Stop physics immediately.
     this.scene.physics.pause();
-
-    // Stop scene timers and delayed calls.
+    this.scene.gameplayTimerManager.pause();
     this.scene.time.paused = true;
-
-    // Stop active tweens and animations.
     this.scene.tweens.pauseAll();
     this.scene.anims.pauseAll();
+
+    this.scene.inputController?.setGameplayInputEnabled(false);
   }
 
   isGameOver() {

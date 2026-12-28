@@ -47,7 +47,7 @@ export default class Base extends Phaser.Physics.Arcade.Sprite {
 
     this.setTint(0xff4444);
 
-    this.scene.time.delayedCall(100, () => {
+    this.scene.gameplayTimerManager.delayedCall(100, () => {
       if (this.active) {
         this.clearTint();
       }

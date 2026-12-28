@@ -9,6 +9,8 @@ export default class Chest extends Phaser.Physics.Arcade.Sprite {
 
     this.opened = false;
 
+    this.removeTimer = null;
+
     this.interactionLabel = "OPEN";
 
     this.interactionLabel = "OPEN CHEST";
@@ -48,7 +50,9 @@ export default class Chest extends Phaser.Physics.Arcade.Sprite {
     this.play("chest_open");
 
     this.once("animationcomplete", () => {
-      this.scene.time.delayedCall(3000, () => {
+      this.removeTimer = this.scene.gameplayTimerManager.delayedCall(3000, () => {
+        this.removeTimer = null;
+
         if (this.active) {
           this.scene.chestSystem.removeChest(this);
         }
@@ -59,6 +63,11 @@ export default class Chest extends Phaser.Physics.Arcade.Sprite {
   }
 
   destroy(fromScene) {
+    if (this.removeTimer) {
+      this.scene.gameplayTimerManager.remove(this.removeTimer);
+      this.removeTimer = null;
+    }
+
     if (this.interactionZone) {
       this.scene.chestInteractionZones.remove(this.interactionZone, false, false);
 

@@ -19,7 +19,11 @@ export default class WindowButtonsUI {
       this.scene.inventoryWindow.toggle();
     });
 
-    this.buttons.push(this.equipmentButton, this.inventoryButton);
+    this.pauseButton = this.createButton("Ⅱ", () => {
+      this.scene.pauseUI.show();
+    });
+
+    this.buttons.push(this.equipmentButton, this.inventoryButton, this.pauseButton);
   }
 
   createButton(label, onClick) {
@@ -61,11 +65,15 @@ export default class WindowButtonsUI {
     const gap = 8;
 
     const rightX = width - margin - buttonWidth / 2;
-    const leftX = rightX - buttonWidth - gap;
+    const middleX = rightX - buttonWidth - gap;
+    const leftX = middleX - buttonWidth - gap;
     const y = 38;
 
     this.equipmentButton.button.setPosition(leftX, y);
     this.equipmentButton.text.setPosition(leftX, y);
+
+    this.pauseButton.button.setPosition(middleX, y);
+    this.pauseButton.text.setPosition(middleX, y);
 
     this.inventoryButton.button.setPosition(rightX, y);
     this.inventoryButton.text.setPosition(rightX, y);

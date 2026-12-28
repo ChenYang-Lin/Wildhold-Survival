@@ -16,7 +16,7 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
     this.hpBar = this.scene.add.graphics();
 
     // Health regeneration
-    this.regenEvent = this.scene.time.addEvent({
+    this.regenEvent = this.scene.gameplayTimerManager.addEvent({
       delay: 5000,
       loop: true,
       callback: () => {
@@ -70,7 +70,7 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
     // Damage flash
     this.setTint(0xff4444);
 
-    this.scene.time.delayedCall(100, () => {
+    this.scene.gameplayTimerManager.delayedCall(100, () => {
       if (this.active) {
         this.clearTint();
       }
@@ -83,7 +83,7 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
 
   die() {
     if (this.regenEvent) {
-      this.regenEvent.remove();
+      this.scene.gameplayTimerManager.remove(this.regenEvent);
       this.regenEvent = null;
     }
 

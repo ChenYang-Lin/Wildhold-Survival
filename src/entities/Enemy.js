@@ -329,7 +329,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
 
     this.setTintFill(0xffffff);
 
-    this.scene.time.delayedCall(60, () => {
+    this.scene.gameplayTimerManager.delayedCall(60, () => {
       if (!this.active) return;
       if (this.aiState === this.STATE_DEAD) return;
 

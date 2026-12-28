@@ -51,7 +51,7 @@ export default class Campfire extends Building {
 
     this.setTint(0xff4444);
 
-    this.scene.time.delayedCall(100, () => {
+    this.scene.gameplayTimerManager.delayedCall(100, () => {
       if (this.active) this.clearTint();
     });
 

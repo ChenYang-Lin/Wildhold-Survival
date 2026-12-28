@@ -8,6 +8,8 @@ export default class InputController {
     this.scene = scene;
     this.state = new InputState();
 
+    this.gameplayInputEnabled = true;
+
     this.placementPointerId = null;
     this.destroyed = false;
 
@@ -101,6 +103,8 @@ export default class InputController {
 
     // Screen pointer down
     this.onPointerDown = (pointer) => {
+      if (!this.gameplayInputEnabled) return;
+
       if (this.isOverBuildingInfoCard(pointer)) {
         this.scene.buildingInteractionSystem.handlePointerDown(pointer);
         return;
@@ -140,6 +144,8 @@ export default class InputController {
 
     // Screen pointer move
     this.onPointerMove = (pointer) => {
+      if (!this.gameplayInputEnabled) return;
+
       this.state.aimWorldX = pointer.worldX;
       this.state.aimWorldY = pointer.worldY;
 
@@ -175,6 +181,8 @@ export default class InputController {
 
     // Screen pointer up
     this.onPointerUp = (pointer) => {
+      if (!this.gameplayInputEnabled) return;
+
       if (pointer.id === this.placementPointerId) {
         this.scene.placementSystem?.notifyTutorialOfValidPosition();
         this.placementPointerId = null;
@@ -215,6 +223,8 @@ export default class InputController {
 
     // Mouse move
     this.onPointerMove = (pointer) => {
+      if (!this.gameplayInputEnabled) return;
+
       this.state.aimWorldX = pointer.worldX;
       this.state.aimWorldY = pointer.worldY;
 
@@ -225,6 +235,8 @@ export default class InputController {
 
     // Mouse click
     this.onPointerDown = (pointer) => {
+      if (!this.gameplayInputEnabled) return;
+
       this.state.aimWorldX = pointer.worldX;
       this.state.aimWorldY = pointer.worldY;
 
@@ -266,6 +278,8 @@ export default class InputController {
 
     // Mouse release
     this.onPointerUp = (pointer) => {
+      if (!this.gameplayInputEnabled) return;
+
       if (pointer.id === this.placementPointerId) {
         this.scene.placementSystem?.notifyTutorialOfValidPosition();
         this.placementPointerId = null;
@@ -293,6 +307,8 @@ export default class InputController {
   }
 
   isActionAllowed(actionId) {
+    if (!this.gameplayInputEnabled) return false;
+
     return this.scene.tutorialSystem?.isActionAllowed(actionId) ?? true;
   }
 
@@ -300,6 +316,60 @@ export default class InputController {
     const card = this.scene.buildingInteractionSystem?.card;
 
     return card?.containsScreenPoint(pointer.x, pointer.y) ?? false;
+  }
+
+  setGameplayInputEnabled(enabled) {
+    if (this.gameplayInputEnabled === enabled) return;
+
+    this.gameplayInputEnabled = enabled;
+
+    if (!enabled) {
+      this.resetGameplayInput();
+    }
+  }
+
+  resetGameplayInput() {
+    // Clear movement and combat input.
+    this.state.moveVector.set(0, 0);
+
+    this.state.attackPointerId = null;
+    this.state.attackPressed = false;
+    this.state.attackHeld = false;
+    this.state.attackReleased = false;
+
+    this.state.interactionPressed = false;
+
+    this.state.dashPressed = false;
+    this.state.sprintHeld = false;
+    this.state.movementPointerId = null;
+
+    // Release tracked pointers.
+    this.joystickActive = false;
+    this.joyPointerId = null;
+    this.placementPointerId = null;
+
+    // Return the joystick thumb to its neutral position.
+    if (this.joyBase && this.joyThumb) {
+      this.joyThumb.setPosition(this.joyBase.x, this.joyBase.y);
+    }
+
+    // Reset keyboard keys so a held key doesn't resume movement
+    // immediately when gameplay is unpaused.
+    const keys = [
+      this.cursors?.up,
+      this.cursors?.down,
+      this.cursors?.left,
+      this.cursors?.right,
+
+      this.keys?.up,
+      this.keys?.down,
+      this.keys?.left,
+      this.keys?.right,
+
+      this.interactKey,
+    ];
+
+    keys.forEach((key) => key?.reset());
   }
 
   resetUIPosition() {
@@ -337,6 +407,8 @@ export default class InputController {
   }
 
   update() {
+    if (!this.gameplayInputEnabled) return;
+
     if (!this.state.isMobile) {
       this.state.moveVector.set(0, 0);
 

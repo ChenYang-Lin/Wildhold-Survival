@@ -24,7 +24,8 @@ export default class ArrowProjectile extends Phaser.Physics.Arcade.Sprite {
       this.addEnemyOverlaps();
     }
 
-    this.lifeTimer = this.scene.time.delayedCall(3000, () => {
+    this.lifeTimer = this.scene.gameplayTimerManager.delayedCall(3000, () => {
+      this.lifeTimer = null;
       this.die();
     });
   }
@@ -64,7 +65,7 @@ export default class ArrowProjectile extends Phaser.Physics.Arcade.Sprite {
     if (!this.active) return;
 
     if (this.lifeTimer) {
-      this.scene.time.removeEvent(this.lifeTimer);
+      this.scene.gameplayTimerManager.remove(this.lifeTimer);
       this.lifeTimer = null;
     }
 

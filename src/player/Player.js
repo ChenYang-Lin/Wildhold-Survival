@@ -77,7 +77,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     this.setTint(0xff0000);
     this.scene.cameras.main.shake(100, 0.01);
 
-    this.scene.time.delayedCall(100, () => {
+    this.scene.gameplayTimerManager.delayedCall(100, () => {
       if (this.active) this.clearTint();
     });
   }

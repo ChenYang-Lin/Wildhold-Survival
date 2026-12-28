@@ -93,7 +93,7 @@ export default class GoblinTank extends Enemy {
     });
 
     // Destroy hitbox
-    this.scene.time.delayedCall(this.hitboxLifetime, () => {
+    this.scene.gameplayTimerManager.delayedCall(this.hitboxLifetime, () => {
       hitbox.destroy();
     });
   }
