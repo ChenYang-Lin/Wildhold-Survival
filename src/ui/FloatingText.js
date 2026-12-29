@@ -13,7 +13,7 @@ export default class FloatingText extends Phaser.GameObjects.Text {
 
     this.setDepth(depth + 1);
 
-    scene.tweens.add({
+    scene.gameplayTweenManager.add({
       targets: this,
       y: y - 25,
       alpha: 0,

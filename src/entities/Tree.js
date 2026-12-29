@@ -25,9 +25,11 @@ export default class Tree extends Phaser.Physics.Arcade.Sprite {
 
     this.visual.add(this.treeSprite);
 
-    // Transparent
     this.isTransparent = false;
+
     this.alphaTween = null;
+    this.shakeTween = null;
+    this.fallTween = null;
 
     this.stage = TREE_STAGE.MATURE;
     this.isDying = false;
@@ -97,11 +99,16 @@ export default class Tree extends Phaser.Physics.Arcade.Sprite {
   }
 
   shake() {
-    this.scene.tweens.killTweensOf(this.visual);
+    if (this.shakeTween) {
+      this.scene.gameplayTweenManager.remove(this.shakeTween);
+      this.shakeTween = null;
+    }
 
     this.visual.setAngle(0);
 
-    this.scene.tweens.add({
+    let tween;
+
+    tween = this.scene.gameplayTweenManager.add({
       targets: this.visual,
       angle: 3,
       duration: 45,
@@ -112,8 +119,14 @@ export default class Tree extends Phaser.Physics.Arcade.Sprite {
         if (this.active && !this.isDying) {
           this.visual.setAngle(0);
         }
+
+        if (this.shakeTween === tween) {
+          this.shakeTween = null;
+        }
       },
     });
+
+    this.shakeTween = tween;
   }
 
   updateTransparency(player) {
@@ -152,19 +165,25 @@ export default class Tree extends Phaser.Physics.Arcade.Sprite {
 
     // Stop only the previous alpha tween, not the shake rotation tween.
     if (this.alphaTween) {
-      this.alphaTween.stop();
+      this.scene.gameplayTweenManager.remove(this.alphaTween);
       this.alphaTween = null;
     }
 
-    this.alphaTween = this.scene.tweens.add({
+    let tween;
+
+    tween = this.scene.gameplayTweenManager.add({
       targets: this.visual,
       alpha: targetAlpha,
       duration: 180,
       ease: "Sine.easeOut",
       onComplete: () => {
-        this.alphaTween = null;
+        if (this.alphaTween === tween) {
+          this.alphaTween = null;
+        }
       },
     });
+
+    this.alphaTween = tween;
   }
 
   die() {
@@ -185,12 +204,22 @@ export default class Tree extends Phaser.Physics.Arcade.Sprite {
 
     this.body.enable = false;
 
-    this.scene.tweens.killTweensOf(this.visual);
+    // cancel tweens before creating fall tween
+    if (this.shakeTween) {
+      this.scene.gameplayTweenManager.remove(this.shakeTween);
+      this.shakeTween = null;
+    }
+
+    if (this.alphaTween) {
+      this.scene.gameplayTweenManager.remove(this.alphaTween);
+      this.alphaTween = null;
+    }
+
     this.visual.setAngle(0);
 
     const fallDirection = Math.random() < 0.5 ? -1 : 1;
 
-    this.scene.tweens.add({
+    this.fallTween = this.scene.gameplayTweenManager.add({
       targets: this.visual,
       angle: fallDirection * 85,
       duration: 650,
@@ -202,22 +231,34 @@ export default class Tree extends Phaser.Physics.Arcade.Sprite {
           this.scene.resourceSystem.spawnDrop("wood", dropX + Phaser.Math.Between(-10, 10), dropY + Phaser.Math.Between(-6, 6), 1);
         }
 
+        this.fallTween = null;
         this.destroy();
       },
     });
   }
 
   destroy(fromScene) {
-    if (this.visual) {
-      this.scene.tweens.killTweensOf(this.visual);
-      this.visual.destroy();
-      this.visual = null;
-      this.treeSprite = null;
+    const manager = this.scene.gameplayTweenManager;
+
+    if (this.shakeTween) {
+      manager.remove(this.shakeTween);
+      this.shakeTween = null;
     }
 
     if (this.alphaTween) {
-      this.alphaTween.stop();
+      manager.remove(this.alphaTween);
       this.alphaTween = null;
+    }
+
+    if (this.fallTween) {
+      manager.remove(this.fallTween);
+      this.fallTween = null;
+    }
+
+    if (this.visual) {
+      this.visual.destroy();
+      this.visual = null;
+      this.treeSprite = null;
     }
 
     super.destroy(fromScene);

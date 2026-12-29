@@ -31,6 +31,7 @@ export default class GameStateManager {
 
       this.scene.physics.pause();
       this.scene.gameplayTimerManager.pause();
+      this.scene.gameplayTweenManager.pause();
       this.scene.anims.pauseAll();
       this.scene.inputController?.setGameplayInputEnabled(false);
 
@@ -56,6 +57,7 @@ export default class GameStateManager {
 
     this.scene.physics.resume();
     this.scene.gameplayTimerManager.resume();
+    this.scene.gameplayTweenManager.resume();
     this.scene.anims.resumeAll();
     this.scene.inputController?.setGameplayInputEnabled(true);
 
