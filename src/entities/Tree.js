@@ -238,20 +238,20 @@ export default class Tree extends Phaser.Physics.Arcade.Sprite {
   }
 
   destroy(fromScene) {
-    const manager = this.scene.gameplayTweenManager;
+    const manager = this.scene?.gameplayTweenManager;
 
     if (this.shakeTween) {
-      manager.remove(this.shakeTween);
+      manager?.remove(this.shakeTween);
       this.shakeTween = null;
     }
 
     if (this.alphaTween) {
-      manager.remove(this.alphaTween);
+      manager?.remove(this.alphaTween);
       this.alphaTween = null;
     }
 
     if (this.fallTween) {
-      manager.remove(this.fallTween);
+      manager?.remove(this.fallTween);
       this.fallTween = null;
     }
 

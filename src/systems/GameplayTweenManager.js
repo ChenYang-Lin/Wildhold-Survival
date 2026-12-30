@@ -56,4 +56,13 @@ export default class GameplayTweenManager {
     tween.stop();
     this.tweens.delete(tween);
   }
+
+  destroy() {
+    this.tweens.forEach((tween) => {
+      tween.stop();
+    });
+
+    this.tweens.clear();
+    this.paused = false;
+  }
 }

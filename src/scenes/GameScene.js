@@ -119,14 +119,6 @@ export default class GameScene extends Phaser.Scene {
     //   this.buildingManager.testMoveBuilding();
     // });
 
-    this.game.events.on(Phaser.Core.Events.PAUSE, () => {
-      console.log("[Game] PAUSED", performance.now());
-    });
-
-    this.game.events.on(Phaser.Core.Events.RESUME, () => {
-      console.log("[Game] RESUMED", performance.now());
-    });
-
     console.log(this.mapManager.getChestZones());
   }
 
@@ -337,6 +329,9 @@ export default class GameScene extends Phaser.Scene {
     this.events.off(Phaser.Scenes.Events.POST_UPDATE, this.updatePlayerUIPosition, this);
 
     this.scale.off("resize", this.resetUIPositions, this);
+
+    this.gameplayTimerManager?.destroy();
+    this.gameplayTweenManager?.destroy();
   }
 
   update(time, delta) {
