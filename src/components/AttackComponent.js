@@ -157,8 +157,11 @@ export default class AttackComponent {
     this.comboWindowOpen = false;
     this.rangedAim = null;
 
-    // reset Animation
-    this.owner.anims.timeScale = 1;
+    // Stop attack animation and reset animation speed.
+    if (this.owner.anims) {
+      this.owner.anims.stop();
+      this.owner.anims.timeScale = 1;
+    }
   }
 
   finishCurrentAttack() {
