@@ -147,9 +147,6 @@ export default class AttackComponent {
       this.owner.setVelocity(0, 0);
     }
 
-    // stop attack animation
-    this.owner.anims?.stop();
-
     this.currentAttack = null;
     this.attackTimer = 0;
     this.comboIndex = 0;
