@@ -98,6 +98,13 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     this.setTint(0x555555);
   }
 
+  destroy(fromScene) {
+    this.attack.cancelAttack({ stopMovement: false });
+    this.stats.destroy();
+
+    super.destroy(fromScene);
+  }
+
   update(delta) {
     if (!this.active) return;
 

@@ -120,7 +120,7 @@ export default class AttackComponent {
     return true;
   }
 
-  cancelAttack() {
+  cancelAttack({ stopMovement = true } = {}) {
     // cancel timers
     if (this.hitTimerEvent) {
       this.owner.scene.gameplayTimerManager.remove(this.hitTimerEvent);
@@ -143,13 +143,19 @@ export default class AttackComponent {
     this.lungeVelocity.set(0, 0);
 
     // Stop attack movement
-    this.owner.setVelocity(0, 0);
+    if (stopMovement && this.owner.body) {
+      this.owner.setVelocity(0, 0);
+    }
 
     // stop attack animation
-    this.owner.anims.stop();
+    this.owner.anims?.stop();
 
     this.currentAttack = null;
     this.attackTimer = 0;
+    this.comboIndex = 0;
+    this.comboQueued = false;
+    this.comboWindowOpen = false;
+    this.rangedAim = null;
 
     // reset Animation
     this.owner.anims.timeScale = 1;
