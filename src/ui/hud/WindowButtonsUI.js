@@ -12,10 +12,14 @@ export default class WindowButtonsUI {
 
   create() {
     this.equipmentButton = this.createButton("EQ", () => {
+      if (this.scene.pauseUI.visible) return;
+
       this.scene.equipmentWindow.toggle();
     });
 
     this.inventoryButton = this.createButton("INV", () => {
+      if (this.scene.pauseUI.visible) return;
+
       this.scene.inventoryWindow.toggle();
     });
 
