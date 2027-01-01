@@ -5,6 +5,11 @@ export default class BaseWindow {
     this.visible = false;
     this.destroyed = false;
 
+    if (!this.scene.openBaseWindows) {
+      this.scene.openBaseWindows = new Set();
+      this.scene.baseWindowPreviousInputEnabled = undefined;
+    }
+
     // Create a normal HTML element.
     this.element = document.createElement("div");
 
@@ -42,19 +47,34 @@ export default class BaseWindow {
   }
 
   setVisible(visible) {
-    if (this.destroyed) return;
+    if (this.destroyed || this.visible === visible) return;
 
-    // Disable Phaser input while the HTML window is open.
-    if (visible && !this.visible) {
-      this.previousInputEnabled = this.scene.input.enabled;
-      this.scene.input.enabled = false;
-    }
+    if (visible) {
+      const isFirstWindow = this.scene.openBaseWindows.size === 0;
 
-    // Restore the previous input state when the window closes.
-    if (!visible && this.visible) {
-      if (this.previousInputEnabled !== undefined) {
-        this.scene.input.enabled = this.previousInputEnabled;
-        this.previousInputEnabled = undefined;
+      this.scene.openBaseWindows.add(this);
+
+      // Only the first open window acquires the shared pause.
+      if (isFirstWindow) {
+        this.scene.baseWindowPreviousInputEnabled = this.scene.input.enabled;
+
+        this.scene.input.enabled = false;
+        this.scene.gameStateManager.pause("ui-window");
+      }
+    } else {
+      this.scene.openBaseWindows.delete(this);
+
+      // Only the last closing window releases the shared pause.
+      if (this.scene.openBaseWindows.size === 0) {
+        const previousInputEnabled = this.scene.baseWindowPreviousInputEnabled;
+
+        if (previousInputEnabled !== undefined) {
+          this.scene.input.enabled = previousInputEnabled;
+        }
+
+        this.scene.baseWindowPreviousInputEnabled = undefined;
+
+        this.scene.gameStateManager.resume("ui-window");
       }
     }
 
@@ -76,6 +96,12 @@ export default class BaseWindow {
     this.destroyed = true;
 
     this.scene.events.off(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
+
+    this.scene.openBaseWindows?.delete(this);
+
+    if (this.scene.openBaseWindows?.size === 0) {
+      this.scene.baseWindowPreviousInputEnabled = undefined;
+    }
 
     this.element.remove();
     this.element = null;

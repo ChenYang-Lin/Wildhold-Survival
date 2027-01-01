@@ -79,8 +79,8 @@ export default class EquipmentWindow extends BaseWindow {
   }
 
   show() {
-    this.scene.inventoryWindow?.hide();
     super.show();
+    this.scene.inventoryWindow?.hide();
   }
 
   toggle() {

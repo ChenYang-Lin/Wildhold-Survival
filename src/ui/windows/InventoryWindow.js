@@ -64,10 +64,10 @@ export default class InventoryWindow extends BaseWindow {
   }
 
   show() {
-    this.scene.equipmentWindow?.hide();
-
     this.refresh();
+
     super.show();
+    this.scene.equipmentWindow?.hide();
   }
 
   refresh() {
