@@ -75,6 +75,7 @@ export default class GameOverUI {
     });
 
     this.container.setVisible(false);
+    this.buttonHitArea.disableInteractive();
   }
 
   showGameOverScreen(message) {
@@ -86,6 +87,8 @@ export default class GameOverUI {
     this.layout();
 
     this.container.setVisible(true);
+    this.buttonHitArea.setVisible(true);
+    this.buttonHitArea.setInteractive({ useHandCursor: true });
   }
 
   layout() {
