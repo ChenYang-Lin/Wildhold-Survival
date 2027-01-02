@@ -38,8 +38,8 @@ export default class PlacementSystem {
       return false;
     }
 
-    // Don't allow a second placement session.
-    if (this.isPlacing) {
+    // Cancel previous placing/moving action if there is one is already active.
+    if (this.mode !== "normal") {
       this.cancel({ resume: false });
     }
 
@@ -63,8 +63,10 @@ export default class PlacementSystem {
   startMoving(building) {
     if (!building?.active || !building.body) return false;
 
-    // Don't start another moving session while one is already active.
-    if (this.mode !== "normal") return false;
+    // Cancel previous placing/moving action if there is one is already active.
+    if (this.mode !== "normal") {
+      this.cancel({ resume: false });
+    }
 
     const recipe = BUILDINGS[building.texture.key];
 

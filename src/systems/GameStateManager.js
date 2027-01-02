@@ -64,6 +64,30 @@ export default class GameStateManager {
     console.log("Game resumed");
   }
 
+  // isActionAllowed(action) {
+  //   if (this.isGameOver()) return false;
+
+  //   if (this.pauseReasons.size === 0) return true;
+
+  //   const permissions = {
+  //     "building-mode": ["building-placement", "building-confirm", "building-cancel", "hotbar"],
+
+  //     "pause-menu": ["pause-menu"],
+
+  //     "ui-window": ["window-close"],
+  //   };
+
+  //   for (const reason of this.pauseReasons) {
+  //     const allowedActions = permissions[reason] ?? [];
+
+  //     if (!allowedActions.includes(action)) {
+  //       return false;
+  //     }
+  //   }
+
+  //   return true;
+  // }
+
   gameOver() {
     if (this.isGameOver()) return;
 
