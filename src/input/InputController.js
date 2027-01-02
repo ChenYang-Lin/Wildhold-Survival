@@ -103,8 +103,6 @@ export default class InputController {
 
     // Screen pointer down
     this.onPointerDown = (pointer) => {
-      if (!this.gameplayInputEnabled) return;
-
       if (this.isOverBuildingInfoCard(pointer)) {
         this.scene.buildingInteractionSystem.handlePointerDown(pointer);
         return;
@@ -126,6 +124,8 @@ export default class InputController {
         return;
       }
 
+      if (!this.gameplayInputEnabled) return;
+
       if (this.scene.buildingInteractionSystem?.handlePointerDown(pointer)) {
         return;
       }
@@ -144,8 +144,6 @@ export default class InputController {
 
     // Screen pointer move
     this.onPointerMove = (pointer) => {
-      if (!this.gameplayInputEnabled) return;
-
       this.state.aimWorldX = pointer.worldX;
       this.state.aimWorldY = pointer.worldY;
 
@@ -154,6 +152,8 @@ export default class InputController {
 
         return;
       }
+
+      if (!this.gameplayInputEnabled) return;
 
       if (!this.joystickActive) return;
       if (pointer.id !== this.joyPointerId) return;
@@ -181,12 +181,12 @@ export default class InputController {
 
     // Screen pointer up
     this.onPointerUp = (pointer) => {
-      if (!this.gameplayInputEnabled) return;
-
       if (pointer.id === this.placementPointerId) {
         this.scene.placementSystem?.notifyTutorialOfValidPosition();
         this.placementPointerId = null;
       }
+
+      if (!this.gameplayInputEnabled) return;
 
       if (pointer.id === this.joyPointerId) {
         this.joystickActive = false;
@@ -223,20 +223,18 @@ export default class InputController {
 
     // Mouse move
     this.onPointerMove = (pointer) => {
-      if (!this.gameplayInputEnabled) return;
-
       this.state.aimWorldX = pointer.worldX;
       this.state.aimWorldY = pointer.worldY;
 
       if ((this.scene.placementSystem?.isPlacing || this.scene.placementSystem?.isMoving) && pointer.id === this.placementPointerId) {
         this.scene.placementSystem.moveToWorldPosition(pointer.worldX, pointer.worldY);
       }
+
+      if (!this.gameplayInputEnabled) return;
     };
 
     // Mouse click
     this.onPointerDown = (pointer) => {
-      if (!this.gameplayInputEnabled) return;
-
       this.state.aimWorldX = pointer.worldX;
       this.state.aimWorldY = pointer.worldY;
 
@@ -261,6 +259,8 @@ export default class InputController {
         return;
       }
 
+      if (!this.gameplayInputEnabled) return;
+
       if (this.scene.buildingInteractionSystem?.handlePointerDown(pointer)) {
         return;
       }
@@ -278,12 +278,12 @@ export default class InputController {
 
     // Mouse release
     this.onPointerUp = (pointer) => {
-      if (!this.gameplayInputEnabled) return;
-
       if (pointer.id === this.placementPointerId) {
         this.scene.placementSystem?.notifyTutorialOfValidPosition();
         this.placementPointerId = null;
       }
+
+      if (!this.gameplayInputEnabled) return;
 
       if (pointer.button === 0) {
         this.state.attackHeld = false;

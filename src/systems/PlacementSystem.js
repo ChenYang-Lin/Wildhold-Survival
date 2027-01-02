@@ -40,8 +40,11 @@ export default class PlacementSystem {
 
     // Don't allow a second placement session.
     if (this.isPlacing) {
-      this.cancel();
+      this.cancel({ resume: false });
     }
+
+    // Pause the game when building mode starts
+    this.scene.gameStateManager.pause("building-mode");
 
     this.mode = "placing";
     this.itemId = itemId;
@@ -66,6 +69,9 @@ export default class PlacementSystem {
     const recipe = BUILDINGS[building.texture.key];
 
     if (!recipe) return false;
+
+    // Pause the game when move building mode starts
+    this.scene.gameStateManager.pause("building-mode");
 
     this.mode = "moving";
     this.movingBuilding = building;
@@ -369,28 +375,28 @@ export default class PlacementSystem {
     const itemId = this.itemId;
     const recipe = this.recipe;
 
-    this.scene.actionSystem.payCost(recipe);
     const placedGridX = this.gridX;
     const placedGridY = this.gridY;
 
-    this.scene.actionSystem.payCost(this.recipe);
+    this.scene.actionSystem.payCost(recipe);
     tutorial?.handleAction("placement.build");
 
     // Find the next valid position while the newly placed building
     // is already registered with BuildingManager.
     const nextPosition = this.findNearestValidPosition(itemId, placedGridX, placedGridY);
 
-    this.finish();
-
     // Don't restart placement if the tutorial has moved to another step.
     const tutorialAllowsRepeat = !tutorial?.active || tutorial.isActionAllowed("placement.build");
 
     if (tutorialAllowsRepeat && nextPosition && this.scene.actionSystem.canAfford(BUILDINGS[itemId])) {
+      this.finish({ resume: false });
       this.start(itemId, nextPosition);
+    } else {
+      this.finish();
     }
   }
 
-  cancel() {
+  cancel({ resume = true } = {}) {
     if (!this.isPlacing && !this.isMoving) return;
 
     const wasPlacing = this.isPlacing;
@@ -401,7 +407,7 @@ export default class PlacementSystem {
       this.movingBuilding.weapon?.setVisible(true);
     }
 
-    this.finish();
+    this.finish({ resume });
 
     if (wasPlacing) {
       this.scene.tutorialSystem?.onPlacementCancelled();
@@ -412,7 +418,7 @@ export default class PlacementSystem {
     }
   }
 
-  finish() {
+  finish({ resume = true } = {}) {
     this.preview?.destroy();
 
     this.buildButton?.destroy();
@@ -436,6 +442,10 @@ export default class PlacementSystem {
     this.isValid = false;
 
     this.mode = "normal";
+
+    if (resume) {
+      this.scene.gameStateManager.resume("building-mode");
+    }
   }
 
   update() {
